@@ -5,14 +5,25 @@ import { DecryptedText } from '../components/reactbits/DecryptedText';
 import { GlassPanel } from '../components/ui/GlassPanel';
 import { CyberGridBackground } from '../components/reactbits/CyberGridBackground';
 
+const IS_DEV = import.meta.env.DEV;
+
 export function LoginPage() {
   const { login, register } = useAuth();
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [username, setUsername] = useState('analyst');
+  const [username, setUsername] = useState(IS_DEV ? 'analyst' : '');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('SentinelX!2026');
+  const [password, setPassword] = useState(IS_DEV ? 'SentinelX!2026' : '');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const switchMode = (nextMode: 'login' | 'register') => {
+    setMode(nextMode);
+    setError('');
+    if (nextMode === 'register' && username === 'analyst') {
+      setUsername('');
+      setPassword('');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +61,7 @@ export function LoginPage() {
         <div className="mb-6 grid grid-cols-2 rounded-lg border border-slate-800 bg-[#0D1424] p-1">
           <button
             type="button"
-            onClick={() => setMode('login')}
+            onClick={() => switchMode('login')}
             className={`rounded-md py-1.5 text-xs font-medium transition ${
               mode === 'login' ? 'bg-[#00D4FF]/15 text-[#00D4FF]' : 'text-slate-400 hover:text-slate-200'
             }`}
@@ -59,7 +70,7 @@ export function LoginPage() {
           </button>
           <button
             type="button"
-            onClick={() => setMode('register')}
+            onClick={() => switchMode('register')}
             className={`rounded-md py-1.5 text-xs font-medium transition ${
               mode === 'register' ? 'bg-[#00D4FF]/15 text-[#00D4FF]' : 'text-slate-400 hover:text-slate-200'
             }`}
@@ -133,7 +144,15 @@ export function LoginPage() {
 
         {mode === 'login' && (
           <p className="mt-4 text-center font-mono text-[11px] text-slate-500">
-            Local dev credentials prefilled (<span className="text-slate-300">analyst</span>)
+            {IS_DEV ? (
+              <>
+                Local dev credentials prefilled (<span className="text-slate-300">analyst</span>)
+              </>
+            ) : (
+              <>
+                First-time setup? Switch to <span className="text-slate-300">Register Analyst</span> to create your account.
+              </>
+            )}
           </p>
         )}
       </GlassPanel>

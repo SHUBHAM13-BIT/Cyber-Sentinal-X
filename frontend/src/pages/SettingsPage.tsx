@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Settings as SettingsIcon } from 'lucide-react';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { DecryptedText } from '../components/reactbits/DecryptedText';
 import { GlassPanel } from '../components/ui/GlassPanel';
 import { ErrorState, LoadingState } from '../components/ui/StateDisplay';
@@ -26,21 +27,34 @@ interface AuditEntry {
 }
 
 export function SettingsPage() {
+  const { user } = useAuth();
   const [status, setStatus] = useState<IntegrationStatus | null>(null);
   const [logs, setLogs] = useState<AuditEntry[]>([]);
+  const [auditNotice, setAuditNotice] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const load = async () => {
     setLoading(true);
     setError('');
+    setAuditNotice('');
     try {
-      const [s, l] = await Promise.all([
-        api.get<IntegrationStatus>('/settings/status'),
-        api.get<AuditEntry[]>('/settings/audit-logs?limit=25'),
-      ]);
+      const s = await api.get<IntegrationStatus>('/settings/status');
       setStatus(s);
-      setLogs(l);
+      if (user?.role === 'admin') {
+        try {
+          const l = await api.get<AuditEntry[]>('/settings/audit-logs?limit=25');
+          setLogs(l);
+        } catch (auditErr) {
+          setLogs([]);
+          setAuditNotice(
+            auditErr instanceof Error ? auditErr.message : 'Unable to load security audit logs'
+          );
+        }
+      } else {
+        setLogs([]);
+        setAuditNotice('Administrator privileges required to view full audit logs.');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load platform settings');
     } finally {
@@ -50,7 +64,7 @@ export function SettingsPage() {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [user?.role]);
 
   return (
     <div className="space-y-6">
@@ -104,28 +118,32 @@ export function SettingsPage() {
             <h2 className="mb-3 font-display text-base font-semibold text-white">
               Security Audit Log
             </h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-800 font-mono text-slate-400">
-                    <th className="pb-2 pr-3">Actor</th>
-                    <th className="pb-2 pr-3">Action</th>
-                    <th className="pb-2 pr-3">Resource</th>
-                    <th className="pb-2">Details</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 font-mono">
-                  {logs.map((l) => (
-                    <tr key={l.id}>
-                      <td className="py-2 pr-3 text-[#00D4FF]">{l.actor}</td>
-                      <td className="py-2 pr-3 text-slate-200">{l.action}</td>
-                      <td className="py-2 pr-3 text-slate-400">{l.resource_type}</td>
-                      <td className="py-2 text-slate-400">{l.details}</td>
+            {auditNotice ? (
+              <p className="font-mono text-xs text-slate-400">{auditNotice}</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-800 font-mono text-slate-400">
+                      <th className="pb-2 pr-3">Actor</th>
+                      <th className="pb-2 pr-3">Action</th>
+                      <th className="pb-2 pr-3">Resource</th>
+                      <th className="pb-2">Details</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60 font-mono">
+                    {logs.map((l) => (
+                      <tr key={l.id}>
+                        <td className="py-2 pr-3 text-[#00D4FF]">{l.actor}</td>
+                        <td className="py-2 pr-3 text-slate-200">{l.action}</td>
+                        <td className="py-2 pr-3 text-slate-400">{l.resource_type}</td>
+                        <td className="py-2 text-slate-400">{l.details}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </GlassPanel>
         </>
       )}

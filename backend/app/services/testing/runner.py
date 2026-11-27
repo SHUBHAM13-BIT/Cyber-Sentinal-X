@@ -1,7 +1,9 @@
 """Real automated test runner & JUnit/JSON result collector (zero fabricated results)."""
 
 import json
+import os
 import platform
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -118,7 +120,12 @@ def run_real_test_suites(db: Session, triggered_by: str = "analyst") -> TestRun:
             f"--junitxml={xml_path}",
             "-q",
         ]
-        proc = subprocess.run(cmd, cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=180)
+        test_env = os.environ.copy()
+        test_env["APP_ENV"] = "development"
+        test_env["AI_PROVIDER"] = "deterministic"
+        test_env["SECRET_KEY"] = "test-suite-local-verification-secret-key-64chars-minimum"
+        test_env["CORS_ORIGINS"] = "http://localhost:5173"
+        proc = subprocess.run(cmd, cwd=str(PROJECT_ROOT), env=test_env, capture_output=True, text=True, timeout=180)
         logs_parts.append(f"[PYTEST EXIT={proc.returncode}]\n{proc.stdout}\n{proc.stderr}")
 
         if xml_path.exists():
@@ -164,17 +171,26 @@ def run_real_test_suites(db: Session, triggered_by: str = "analyst") -> TestRun:
         if xml_path.exists():
             xml_path.unlink(missing_ok=True)
 
-    # 2. Run Vitest JSON reporter if frontend exists
-    if (FRONTEND_DIR / "package.json").exists():
+    # 2. Run Vitest JSON reporter if frontend dependencies and npx are installed
+    if (FRONTEND_DIR / "package.json").exists() and (FRONTEND_DIR / "node_modules").exists() and shutil.which("npx"):
         try:
-            vproc = subprocess.run(
-                ["npx", "vitest", "run", "--reporter=json"],
-                cwd=str(FRONTEND_DIR),
-                capture_output=True,
-                text=True,
-                timeout=90,
-                shell=True,
-            )
+            if os.name == "nt":
+                vproc = subprocess.run(
+                    "npx vitest run --reporter=json",
+                    cwd=str(FRONTEND_DIR),
+                    capture_output=True,
+                    text=True,
+                    timeout=90,
+                    shell=True,
+                )
+            else:
+                vproc = subprocess.run(
+                    ["npx", "vitest", "run", "--reporter=json"],
+                    cwd=str(FRONTEND_DIR),
+                    capture_output=True,
+                    text=True,
+                    timeout=90,
+                )
             logs_parts.append(f"[VITEST EXIT={vproc.returncode}]")
             # Parse JSON line from vitest output
             for line in vproc.stdout.splitlines():

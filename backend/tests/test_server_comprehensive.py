@@ -353,3 +353,32 @@ def test_settings_never_leaks_secrets(client: TestClient, auth_headers: dict):
     assert "SECRET_KEY" not in text
     assert "OPENAI_API_KEY" not in text
     assert "GEMINI_API_KEY" not in text
+
+
+def test_first_registered_user_bootstraps_admin_and_second_is_analyst(tmp_path: Path):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from starlette.requests import Request
+    from app.api.routes.auth import register
+    from app.core.database import Base
+    from app.schemas.schemas import UserRegister
+
+    isolated_engine = create_engine(f"sqlite:///{tmp_path / 'isolated_auth.db'}")
+    Base.metadata.create_all(bind=isolated_engine)
+    IsolatedSession = sessionmaker(bind=isolated_engine)
+
+    req = Request({"type": "http", "client": ("127.0.0.1", 12345), "headers": []})
+    with IsolatedSession() as db:
+        first = register(
+            UserRegister(email="owner@cybersentinel.org", username="prod_owner", password="StrongPassword!123"),
+            req,
+            db,
+        )
+        second = register(
+            UserRegister(email="analyst2@cybersentinel.org", username="prod_analyst", password="StrongPassword!123"),
+            req,
+            db,
+        )
+        assert first.user.role == "admin"
+        assert second.user.role == "analyst"
+    isolated_engine.dispose()

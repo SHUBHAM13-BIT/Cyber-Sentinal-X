@@ -31,11 +31,15 @@ def register(payload: UserRegister, request: Request, db: Session = Depends(get_
             detail="Username or email already registered",
         )
 
+    # First registered account on an empty DB bootstraps initial admin access;
+    # all subsequent self-registrations receive the standard 'analyst' role.
+    assigned_role = "admin" if db.query(User).count() == 0 else "analyst"
+
     user = User(
         email=payload.email,
         username=payload.username,
         hashed_password=hash_password(payload.password),
-        role="analyst",
+        role=assigned_role,
     )
     db.add(user)
     db.commit()
@@ -48,7 +52,7 @@ def register(payload: UserRegister, request: Request, db: Session = Depends(get_
         action="user.register",
         resource_type="user",
         resource_id=str(user.id),
-        details="New analyst account registered",
+        details=f"New {assigned_role} account registered",
         ip_address=ip_addr,
     )
 

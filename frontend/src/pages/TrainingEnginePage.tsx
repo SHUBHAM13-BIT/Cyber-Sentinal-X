@@ -88,9 +88,12 @@ export function TrainingEnginePage() {
 
   const handleTrain = async () => {
     setTraining(true);
+    setError('');
     try {
       await api.post('/knowledge/train', {});
       await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ML training pipeline failed');
     } finally {
       setTraining(false);
     }
@@ -99,12 +102,15 @@ export function TrainingEnginePage() {
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     setSearching(true);
+    setError('');
     try {
       const res = await api.post<{ results: RagResult[] }>('/knowledge/search', {
         query,
         top_k: 4,
       });
       setRagResults(res.results);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Semantic search failed');
     } finally {
       setSearching(false);
     }
@@ -139,6 +145,8 @@ export function TrainingEnginePage() {
           {training ? 'Training & Evaluating...' : 'Run ML Training Pipeline'}
         </button>
       </div>
+
+      {error && <ErrorState message={error} onRetry={load} />}
 
       {/* Top KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
