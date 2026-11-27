@@ -58,8 +58,39 @@ interface TestingDashboard {
   latest_results: TestResultItem[];
 }
 
+interface CaseEvalRun {
+  run_uid: string;
+  model_version: string;
+  dataset_version: string;
+  total_evaluated: number;
+  correct_predictions: number;
+  incorrect_predictions: number;
+  failed_executions: number;
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1_score: number;
+  rag_hit_rate: number;
+  category_metrics: Record<string, { total: number; correct: number; incorrect: number; failed: number; rag_hits: number }>;
+}
+
+interface CaseEvalResultRow {
+  case_id: string;
+  category: string;
+  expected_label: string;
+  predicted_label: string;
+  is_correct: boolean;
+  execution_error: string;
+  confidence: number;
+  rag_top_match_id: string;
+  rag_hit: boolean;
+}
+
 export function TestingCenterPage() {
   const [data, setData] = useState<TestingDashboard | null>(null);
+  const [evalRun, setEvalRun] = useState<CaseEvalRun | null>(null);
+  const [evalResults, setEvalResults] = useState<CaseEvalResultRow[]>([]);
+  const [evaluatingCases, setEvaluatingCases] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [running, setRunning] = useState(false);
@@ -71,8 +102,13 @@ export function TestingCenterPage() {
     setLoading(true);
     setError('');
     try {
-      const res = await api.get<TestingDashboard>('/testing/dashboard');
+      const [res, evRes] = await Promise.all([
+        api.get<TestingDashboard>('/testing/dashboard'),
+        api.get<{ latest_run: CaseEvalRun | null; results: CaseEvalResultRow[] }>('/knowledge/evaluations?limit=50'),
+      ]);
       setData(res);
+      setEvalRun(evRes.latest_run);
+      setEvalResults(evRes.results);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load testing dashboard');
     } finally {
@@ -94,6 +130,19 @@ export function TestingCenterPage() {
       setError(err instanceof Error ? err.message : 'Test execution failed');
     } finally {
       setRunning(false);
+    }
+  };
+
+  const handleRun1000Eval = async () => {
+    setEvaluatingCases(true);
+    setError('');
+    try {
+      await api.post('/knowledge/evaluate', {});
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '1,000+ case evaluation failed');
+    } finally {
+      setEvaluatingCases(false);
     }
   };
 
@@ -135,7 +184,7 @@ export function TestingCenterPage() {
             Live verifiable evidence from real Pytest & Vitest executions stored persistently.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={handleRunSuites}
             disabled={running}
@@ -143,6 +192,14 @@ export function TestingCenterPage() {
           >
             <Play className="h-3.5 w-3.5" />
             {running ? 'Executing Real Suites...' : 'Run All Automated Tests'}
+          </button>
+          <button
+            onClick={handleRun1000Eval}
+            disabled={evaluatingCases}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#4263EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3B5BDB] disabled:opacity-50"
+          >
+            <Play className="h-3.5 w-3.5" />
+            {evaluatingCases ? 'Evaluating 1,050+ Cases...' : 'Run 1,050-Case Evaluation'}
           </button>
           <button
             onClick={handleExportEvidence}
@@ -399,6 +456,99 @@ export function TestingCenterPage() {
               </pre>
             )}
           </div>
+        )}
+      </GlassPanel>
+
+      {/* 1,000+ Case Evaluation Results Section */}
+      <GlassPanel className="p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-base font-semibold text-white">
+              1,000+ Case ML & RAG Evaluation Pipeline
+            </h2>
+            <p className="text-xs text-slate-400">
+              Actual per-case execution metrics across all verified knowledge cases.
+            </p>
+          </div>
+          {evalRun && (
+            <span className="font-mono text-xs text-[#00D4FF]">
+              {evalRun.run_uid} • {evalRun.model_version}
+            </span>
+          )}
+        </div>
+
+        {!evalRun ? (
+          <div className="rounded-lg border border-dashed border-slate-800 p-6 text-center text-xs text-slate-400">
+            No 1,000+ case evaluation run recorded yet. Click "Run 1,050-Case Evaluation" above.
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-6 font-mono text-xs">
+              <div className="rounded bg-[#070B14] p-3">
+                <div className="text-slate-400">Tested Cases</div>
+                <div className="mt-1 text-lg font-bold text-white">{evalRun.total_evaluated}</div>
+              </div>
+              <div className="rounded bg-[#070B14] p-3">
+                <div className="text-slate-400">Correct</div>
+                <div className="mt-1 text-lg font-bold text-[#22C55E]">{evalRun.correct_predictions}</div>
+              </div>
+              <div className="rounded bg-[#070B14] p-3">
+                <div className="text-slate-400">Incorrect / Failed</div>
+                <div className="mt-1 text-lg font-bold text-[#EF4444]">
+                  {evalRun.incorrect_predictions} / {evalRun.failed_executions}
+                </div>
+              </div>
+              <div className="rounded bg-[#070B14] p-3">
+                <div className="text-slate-400">Accuracy / F1</div>
+                <div className="mt-1 text-lg font-bold text-[#00D4FF]">
+                  {(evalRun.accuracy * 100).toFixed(1)}% / {(evalRun.f1_score * 100).toFixed(1)}%
+                </div>
+              </div>
+              <div className="rounded bg-[#070B14] p-3">
+                <div className="text-slate-400">Prec / Recall</div>
+                <div className="mt-1 text-sm font-bold text-white">
+                  {(evalRun.precision * 100).toFixed(1)}% / {(evalRun.recall * 100).toFixed(1)}%
+                </div>
+              </div>
+              <div className="rounded bg-[#070B14] p-3">
+                <div className="text-slate-400">RAG Hit Rate</div>
+                <div className="mt-1 text-lg font-bold text-[#8B5CF6]">
+                  {(evalRun.rag_hit_rate * 100).toFixed(1)}%
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto max-h-60">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-800 font-mono text-slate-400">
+                    <th className="pb-2 pr-3">Case ID</th>
+                    <th className="pb-2 pr-3">Category</th>
+                    <th className="pb-2 pr-3">Expected</th>
+                    <th className="pb-2 pr-3">Predicted</th>
+                    <th className="pb-2 pr-3">RAG Match</th>
+                    <th className="pb-2">Result</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60 font-mono">
+                  {evalResults.map((er) => (
+                    <tr key={er.case_id}>
+                      <td className="py-1.5 pr-3 text-[#00D4FF]">{er.case_id}</td>
+                      <td className="py-1.5 pr-3 text-slate-300">{er.category}</td>
+                      <td className="py-1.5 pr-3 text-slate-400">{er.expected_label}</td>
+                      <td className="py-1.5 pr-3 text-slate-200">{er.predicted_label}</td>
+                      <td className="py-1.5 pr-3 text-slate-400">{er.rag_top_match_id}</td>
+                      <td className="py-1.5">
+                        <span className={er.is_correct ? 'text-[#22C55E]' : 'text-[#EF4444]'}>
+                          {er.is_correct ? 'CORRECT' : 'INCORRECT'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </GlassPanel>
     </div>

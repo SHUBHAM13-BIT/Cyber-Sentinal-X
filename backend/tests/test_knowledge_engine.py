@@ -127,3 +127,18 @@ def test_batch_ingestion_dedup_and_verification(client: TestClient, auth_headers
     assert second.status_code == 201
     assert second.json()["inserted"] == 0
     assert second.json()["duplicates_skipped"] == 1
+
+
+def test_1050_case_evaluation_pipeline(client: TestClient, auth_headers: dict):
+    ev = client.post("/api/v1/knowledge/evaluate", headers=auth_headers)
+    assert ev.status_code == 200
+    body = ev.json()
+    assert body["total_evaluated"] >= 1000
+    assert body["failed_executions"] == 0
+    assert body["f1_score"] >= 0.85
+    assert body["rag_hit_rate"] >= 0.85
+
+    fetched = client.get("/api/v1/knowledge/evaluations?limit=20", headers=auth_headers)
+    assert fetched.status_code == 200
+    assert fetched.json()["latest_run"]["total_evaluated"] >= 1000
+    assert len(fetched.json()["results"]) == 20

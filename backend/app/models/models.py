@@ -224,3 +224,43 @@ class AgentTask(Base):
     duration_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+class CaseEvaluationRun(Base):
+    __tablename__ = "case_evaluation_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    run_uid: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    model_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    dataset_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    total_evaluated: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    correct_predictions: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    incorrect_predictions: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    failed_executions: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    accuracy: Mapped[str] = mapped_column(String(16), nullable=False)
+    precision: Mapped[str] = mapped_column(String(16), nullable=False)
+    recall: Mapped[str] = mapped_column(String(16), nullable=False)
+    f1_score: Mapped[str] = mapped_column(String(16), nullable=False)
+    rag_hit_rate: Mapped[str] = mapped_column(String(16), nullable=False)
+    category_metrics_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)
+
+
+class CaseEvaluationResult(Base):
+    __tablename__ = "case_evaluation_results"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    eval_run_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("case_evaluation_runs.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    case_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    category: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    expected_label: Mapped[str] = mapped_column(String(32), nullable=False)
+    predicted_label: Mapped[str] = mapped_column(String(32), nullable=False)
+    is_correct: Mapped[bool] = mapped_column(Boolean, default=False, index=True, nullable=False)
+    execution_error: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    confidence: Mapped[str] = mapped_column(String(16), default="0.0", nullable=False)
+    rag_top_match_id: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    rag_hit: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    model_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)

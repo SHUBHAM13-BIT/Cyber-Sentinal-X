@@ -10,8 +10,16 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.models.models import DatasetVersion, KnowledgeCase, ModelVersion, User
+from app.models.models import (
+    CaseEvaluationResult,
+    CaseEvaluationRun,
+    DatasetVersion,
+    KnowledgeCase,
+    ModelVersion,
+    User,
+)
 from app.services.audit import record_audit_event
+from app.services.knowledge.evaluator import execute_1000_case_evaluation
 from app.services.knowledge.ml_engine import predict_threat, train_and_evaluate_models
 from app.services.knowledge.pipeline import ingest_cases_batch
 from app.services.knowledge.rag_engine import build_and_index_embeddings, semantic_retrieve
@@ -238,3 +246,79 @@ def predict_with_active_model(
 ):
     """Run live ML classification on security indicators using the promoted model."""
     return predict_threat(payload.indicators, payload.category)
+
+
+@router.post("/evaluate")
+def run_full_case_evaluation(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Execute all 1,000+ verified cases through ML & RAG pipelines and persist per-case results."""
+    res = execute_1000_case_evaluation(db)
+    ip_addr = request.client.host if request.client else ""
+    record_audit_event(
+        db,
+        actor=current_user.username,
+        action="knowledge.evaluate_1000",
+        resource_type="case_evaluation_run",
+        resource_id=res["run_uid"],
+        details=f"Evaluated={res['total_evaluated']} | Correct={res['correct_predictions']} | F1={res['f1_score']}",
+        ip_address=ip_addr,
+    )
+    return res
+
+
+@router.get("/evaluations")
+def get_latest_case_evaluation(
+    limit: int = 50,
+    category: Optional[str] = None,
+    only_incorrect: bool = False,
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(get_current_user),
+):
+    """Return the latest 1,000+ case evaluation summary and filterable per-case results."""
+    latest = db.query(CaseEvaluationRun).order_by(CaseEvaluationRun.executed_at.desc()).first()
+    if not latest:
+        return {"latest_run": None, "results": []}
+
+    q = db.query(CaseEvaluationResult).filter(CaseEvaluationResult.eval_run_id == latest.id)
+    if category:
+        q = q.filter(CaseEvaluationResult.category == category)
+    if only_incorrect:
+        q = q.filter(CaseEvaluationResult.is_correct.is_(False))
+    rows = q.order_by(CaseEvaluationResult.id.asc()).limit(min(limit, 200)).all()
+
+    return {
+        "latest_run": {
+            "run_uid": latest.run_uid,
+            "model_version": latest.model_version,
+            "dataset_version": latest.dataset_version,
+            "total_evaluated": latest.total_evaluated,
+            "correct_predictions": latest.correct_predictions,
+            "incorrect_predictions": latest.incorrect_predictions,
+            "failed_executions": latest.failed_executions,
+            "accuracy": float(latest.accuracy),
+            "precision": float(latest.precision),
+            "recall": float(latest.recall),
+            "f1_score": float(latest.f1_score),
+            "rag_hit_rate": float(latest.rag_hit_rate),
+            "category_metrics": json.loads(latest.category_metrics_json),
+            "executed_at": latest.executed_at.isoformat() if latest.executed_at else None,
+        },
+        "results": [
+            {
+                "case_id": r.case_id,
+                "category": r.category,
+                "expected_label": r.expected_label,
+                "predicted_label": r.predicted_label,
+                "is_correct": r.is_correct,
+                "execution_error": r.execution_error,
+                "confidence": float(r.confidence),
+                "rag_top_match_id": r.rag_top_match_id,
+                "rag_hit": r.rag_hit,
+                "model_version": r.model_version,
+            }
+            for r in rows
+        ],
+    }
