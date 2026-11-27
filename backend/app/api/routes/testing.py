@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import get_current_user, require_role
 from app.models.models import TestCaseResult, TestRun, User
 from app.services.audit import record_audit_event
 from app.services.testing.dataset_tester import run_module_routed_dataset_testing
@@ -183,7 +183,7 @@ def get_run_results(
 def trigger_real_tests(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("admin")),
 ):
     """Trigger real pytest + vitest execution and persist all actual results."""
     run = run_real_test_suites(db, triggered_by=current_user.username)
@@ -213,7 +213,7 @@ def trigger_real_tests(
 def run_dataset_based_testing(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("admin")),
 ):
     """Execute Workstream C: route all 1,000 validated dataset records through their target modules."""
     res = run_module_routed_dataset_testing(db)

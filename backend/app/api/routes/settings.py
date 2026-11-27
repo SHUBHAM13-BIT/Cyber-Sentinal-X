@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import get_current_user, require_role
 from app.models.models import AuditLog, User
 from app.services.ai.provider import AIProviderRouter
 
@@ -42,7 +42,7 @@ def get_integration_status(_current_user: User = Depends(get_current_user)):
 def list_audit_logs(
     limit: int = Query(default=50, ge=1, le=200),
     db: Session = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_role("admin")),
 ):
     """Return recent security audit log entries."""
     logs = (

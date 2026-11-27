@@ -9,7 +9,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import get_current_user, require_role
 from app.models.models import (
     CaseEvaluationResult,
     CaseEvaluationRun,
@@ -194,7 +194,7 @@ def verify_knowledge_case(
     case_id: str,
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("admin")),
 ):
     """Human-in-the-loop verification of a pending case, followed by incremental RAG re-indexing."""
     case = db.query(KnowledgeCase).filter(KnowledgeCase.case_id == case_id).first()
@@ -222,7 +222,7 @@ def verify_knowledge_case(
 def trigger_ml_training(
     request: Request,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("admin")),
 ):
     """Train & evaluate specialized ML classifiers with promotion gate."""
     res = train_and_evaluate_models(db)

@@ -32,6 +32,11 @@ class RateLimiterMiddleware(BaseHTTPMiddleware):
         while bucket and bucket[0] <= now - window:
             bucket.popleft()
 
+        if len(self._requests) > 2000:
+            stale = [ip for ip, dq in self._requests.items() if not dq or dq[-1] <= now - window]
+            for ip in stale:
+                del self._requests[ip]
+
         if len(bucket) >= limit:
             return JSONResponse(
                 status_code=429,

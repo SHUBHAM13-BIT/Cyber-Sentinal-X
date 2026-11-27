@@ -29,10 +29,17 @@ export function ThreatGlobe3D({
   heightClass?: string;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const rotationYRef = useRef(0);
+  const autoRotateRef = useRef(true);
+  const [autoRotate, setAutoRotate] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(arcs[0]?.id || null);
   const [webglFailed, setWebglFailed] = useState(false);
 
   const activeArc = arcs.find((a) => a.id === selectedId) ?? arcs[0] ?? null;
+
+  useEffect(() => {
+    autoRotateRef.current = autoRotate;
+  }, [autoRotate]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -96,6 +103,7 @@ export function ThreatGlobe3D({
     disposables.push(starGeo, starMat);
 
     const globeGroup = new THREE.Group();
+    globeGroup.rotation.y = rotationYRef.current;
     scene.add(globeGroup);
 
     const radius = 2.15;
@@ -170,6 +178,21 @@ export function ThreatGlobe3D({
     };
     renderer.domElement.addEventListener('click', handleClick);
 
+    let isInteracting = false;
+    let resumeTimer: number | undefined;
+    const onControlStart = () => {
+      isInteracting = true;
+      if (resumeTimer) window.clearTimeout(resumeTimer);
+    };
+    const onControlEnd = () => {
+      if (resumeTimer) window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        isInteracting = false;
+      }, 900);
+    };
+    controls.addEventListener('start', onControlStart);
+    controls.addEventListener('end', onControlEnd);
+
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth || 640;
@@ -178,15 +201,19 @@ export function ThreatGlobe3D({
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
     window.addEventListener('resize', handleResize);
 
+    const rotSpeed = reducedMotion ? 0.05 : 0.18;
     let animId = 0;
     let lastTime = performance.now();
     const animate = (now: number) => {
-      const delta = (now - lastTime) / 1000;
+      const delta = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
-      if (!reducedMotion) {
-        globeGroup.rotation.y += delta * 0.12;
+      if (autoRotateRef.current && !isInteracting) {
+        globeGroup.rotation.y += delta * rotSpeed;
+        rotationYRef.current = globeGroup.rotation.y;
       }
       controls.update();
       renderer.render(scene, camera);
@@ -196,7 +223,11 @@ export function ThreatGlobe3D({
 
     return () => {
       cancelAnimationFrame(animId);
+      if (resumeTimer) window.clearTimeout(resumeTimer);
+      resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
+      controls.removeEventListener('start', onControlStart);
+      controls.removeEventListener('end', onControlEnd);
       renderer.domElement.removeEventListener('click', handleClick);
       controls.dispose();
       disposables.forEach((d) => d.dispose());
@@ -224,6 +255,14 @@ export function ThreatGlobe3D({
             Simulated Demo Telemetry
           </span>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setAutoRotate((v) => !v)}
+          className="absolute right-4 top-3 z-10 rounded-md border border-[#00D4FF]/30 bg-[#0D1424]/90 px-2.5 py-1 font-mono text-[10px] uppercase text-[#00D4FF] transition hover:bg-[#00D4FF]/15"
+        >
+          {autoRotate ? 'Auto-Rotate: ON' : 'Auto-Rotate: PAUSED'}
+        </button>
 
         <div className="absolute bottom-3 left-4 z-10 flex max-w-[60%] flex-wrap gap-1.5">
           {arcs.map((arc) => (

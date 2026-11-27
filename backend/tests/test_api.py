@@ -68,6 +68,12 @@ def test_register_and_me(client: TestClient):
     assert me.status_code == 200
     assert me.json()["username"] == uname
 
+    # Verify RBAC: non-admin 'analyst' cannot access admin-only audit-logs or host test runner
+    audit_denied = client.get("/api/v1/settings/audit-logs", headers={"Authorization": f"Bearer {token}"})
+    assert audit_denied.status_code == 403
+    run_denied = client.post("/api/v1/testing/run", headers={"Authorization": f"Bearer {token}"})
+    assert run_denied.status_code == 403
+
 
 def test_phishing_analysis(client: TestClient):
     headers = _auth_headers(client)
