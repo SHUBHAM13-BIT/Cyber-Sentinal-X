@@ -6,7 +6,9 @@ import {
   Bot,
   Brain,
   Cpu,
+  Crosshair,
   FileText,
+  FlaskConical,
   FolderKanban,
   Globe,
   Link2,
@@ -16,8 +18,11 @@ import {
   Network,
   Radar,
   Settings,
+  Share2,
+  Shield,
   ShieldAlert,
   ShieldCheck,
+  Wrench,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -25,9 +30,13 @@ import { CyberGridBackground } from '../reactbits/CyberGridBackground';
 
 const NAV_GROUPS = [
   {
-    label: 'Command & Telemetry',
+    label: 'Cyber Intelligence Brain',
     items: [
       { to: '/', label: 'Command Center', icon: Activity },
+      { to: '/brain', label: 'Cyber Intel Brain', icon: Brain },
+      { to: '/threat-hunter', label: 'Threat Hunter', icon: Crosshair },
+      { to: '/mitre-attack', label: 'MITRE ATT&CK', icon: Shield },
+      { to: '/knowledge-graph', label: 'Knowledge Graph', icon: Share2 },
       { to: '/threat-intel', label: 'Threat Intelligence', icon: Radar },
       { to: '/threat-map', label: 'Global Threat Map', icon: Globe },
     ],
@@ -46,6 +55,8 @@ const NAV_GROUPS = [
     items: [
       { to: '/ai-assistant', label: 'AI Assistant', icon: Bot },
       { to: '/training-engine', label: 'AI Training Engine', icon: Brain },
+      { to: '/model-lab', label: 'Model Perf Lab', icon: FlaskConical },
+      { to: '/improvements', label: 'Improvements', icon: Wrench },
       { to: '/investigations', label: 'Investigations', icon: FolderKanban },
       { to: '/incidents', label: 'Incident Management', icon: AlertOctagon },
       { to: '/reports', label: 'Reports', icon: FileText },

@@ -16,6 +16,12 @@ import { IncidentsPage } from './pages/IncidentsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { TestingCenterPage } from './pages/TestingCenterPage';
 import { AgentOpsPage } from './pages/AgentOpsPage';
+import { CyberBrainPage } from './pages/CyberBrainPage';
+import { ThreatHunterPage } from './pages/ThreatHunterPage';
+import { MitreAttackPage } from './pages/MitreAttackPage';
+import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
+import { ModelLabPage } from './pages/ModelLabPage';
+import { ContinuousImprovementPage } from './pages/ContinuousImprovementPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 function AppRoutes() {
@@ -50,6 +56,12 @@ function AppRoutes() {
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/testing-center" element={<TestingCenterPage />} />
         <Route path="/agent-ops" element={<AgentOpsPage />} />
+        <Route path="/brain" element={<CyberBrainPage />} />
+        <Route path="/threat-hunter" element={<ThreatHunterPage />} />
+        <Route path="/mitre-attack" element={<MitreAttackPage />} />
+        <Route path="/knowledge-graph" element={<KnowledgeGraphPage />} />
+        <Route path="/model-lab" element={<ModelLabPage />} />
+        <Route path="/improvements" element={<ContinuousImprovementPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

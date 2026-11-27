@@ -25,6 +25,7 @@ from app.models.models import KnowledgeCase, ModelVersion
 
 logger = logging.getLogger("cyber_sentinel_x.ml")
 ACTIVE_MODEL_PATH = Path(__file__).resolve().parent / "active_model.joblib"
+_MODEL_CACHE: Dict[str, Any] = {"mtime": 0.0, "pipe": None}
 
 
 def _binary_target(case: KnowledgeCase) -> int:
@@ -136,11 +137,15 @@ def train_and_evaluate_models(db: Session, dataset_version: str = "v1.0.0") -> D
 
 
 def predict_threat(indicators: str, category: str = "") -> Dict[str, Any]:
-    """Run live ML classification using the active promoted model."""
+    """Run live ML classification using the active promoted model (mtime-cached)."""
     if not ACTIVE_MODEL_PATH.exists():
         return {"available": False, "detail": "No trained model artifact found."}
 
-    pipe = joblib.load(ACTIVE_MODEL_PATH)
+    mtime = ACTIVE_MODEL_PATH.stat().st_mtime
+    if _MODEL_CACHE["pipe"] is None or _MODEL_CACHE["mtime"] != mtime:
+        _MODEL_CACHE["pipe"] = joblib.load(ACTIVE_MODEL_PATH)
+        _MODEL_CACHE["mtime"] = mtime
+    pipe = _MODEL_CACHE["pipe"]
     text = f"{category} {indicators}".strip()
     pred = int(pipe.predict([text])[0])
     proba = pipe.predict_proba([text])[0]

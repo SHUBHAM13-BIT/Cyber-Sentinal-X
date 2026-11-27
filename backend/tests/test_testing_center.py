@@ -43,3 +43,14 @@ def test_testing_dashboard_initial_not_tested(client: TestClient, auth_headers: 
     assert data["overall"]["system_health"] == "NOT TESTED"
     assert len(data["categories"]) == 15
     assert len(data["modules"]) >= 10
+
+
+def test_workstream_c_module_routed_1000_dataset(client: TestClient, auth_headers: dict):
+    r = client.post("/api/v1/testing/dataset-eval", headers=auth_headers)
+    assert r.status_code == 200
+    body = r.json()
+    print("\nWORKSTREAM_C_METRICS:", body)
+    assert body["total_tested"] == 1000
+    assert body["failed_executions"] == 0
+    assert body["accuracy"] >= 0.80
+    assert body["rag_citation_correctness"] >= 0.80

@@ -14,6 +14,7 @@ from app.api.routes import (
     auth,
     dashboard,
     incidents,
+    intelligence,
     investigations,
     knowledge,
     reports,
@@ -130,5 +131,6 @@ app.include_router(incidents.router, prefix=API_PREFIX)
 app.include_router(knowledge.router, prefix=API_PREFIX)
 app.include_router(testing.router, prefix=API_PREFIX)
 app.include_router(agents.router, prefix=API_PREFIX)
+app.include_router(intelligence.router, prefix=API_PREFIX)
 app.include_router(reports.router, prefix=API_PREFIX)
 app.include_router(settings_routes.router, prefix=API_PREFIX)

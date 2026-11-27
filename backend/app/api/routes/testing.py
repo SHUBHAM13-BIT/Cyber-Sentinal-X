@@ -8,6 +8,7 @@ from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.models import TestCaseResult, TestRun, User
 from app.services.audit import record_audit_event
+from app.services.testing.dataset_tester import run_module_routed_dataset_testing
 from app.services.testing.runner import ALL_CATEGORIES, ALL_MODULES, run_real_test_suites
 
 router = APIRouter(prefix="/testing", tags=["Testing & System Health"])
@@ -206,3 +207,24 @@ def trigger_real_tests(
         "skipped": run.skipped,
         "duration_ms": run.duration_ms,
     }
+
+
+@router.post("/dataset-eval")
+def run_dataset_based_testing(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Execute Workstream C: route all 1,000 validated dataset records through their target modules."""
+    res = run_module_routed_dataset_testing(db)
+    ip_addr = request.client.host if request.client else ""
+    record_audit_event(
+        db,
+        actor=current_user.username,
+        action="testing.dataset_eval",
+        resource_type="case_evaluation_run",
+        resource_id=res["run_uid"],
+        details=f"Tested={res['total_tested']} | Correct={res['correct_predictions']} | Incorrect={res['incorrect_predictions']}",
+        ip_address=ip_addr,
+    )
+    return res

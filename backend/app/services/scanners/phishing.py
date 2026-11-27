@@ -72,7 +72,7 @@ def analyze_email(raw_email: str, sender_domain_override: Optional[str] = None) 
 
     dns_spf_records: List[str] = []
     dns_dmarc_records: List[str] = []
-    if sender_domain:
+    if sender_domain and not sender_domain.endswith((".example", ".local", ".test", ".invalid")):
         dns_spf_records = [r for r in _dns_txt_lookup(sender_domain) if r.lower().startswith("v=spf1")]
         dns_dmarc_records = [r for r in _dns_txt_lookup(f"_dmarc.{sender_domain}") if r.lower().startswith("v=dmarc1")]
 
