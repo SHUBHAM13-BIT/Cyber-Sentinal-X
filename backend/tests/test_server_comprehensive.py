@@ -44,7 +44,7 @@ def auth_headers(client: TestClient) -> dict:
 # --- 1. Configuration & Database Portability (4 tests) ---
 def test_settings_postgres_url_normalization():
     s = Settings(DATABASE_URL="postgres://user:pass@host:5432/db")
-    assert s.normalized_database_url == "postgresql://user:pass@host:5432/db"
+    assert s.normalized_database_url == "postgresql+psycopg://user:pass@host:5432/db"
 
 
 def test_settings_sqlite_default():

@@ -51,10 +51,12 @@ class Settings(BaseSettings):
 
     @property
     def normalized_database_url(self) -> str:
-        # Render / Heroku sometimes supply postgres:// which SQLAlchemy 2.0 requires as postgresql://
-        if self.DATABASE_URL.startswith("postgres://"):
-            return self.DATABASE_URL.replace("postgres://", "postgresql://", 1)
-        return self.DATABASE_URL
+        url = self.DATABASE_URL
+        if url.startswith("postgres://"):
+            url = url.replace("postgres://", "postgresql+psycopg://", 1)
+        elif url.startswith("postgresql://"):
+            url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+        return url
 
 
 @lru_cache
