@@ -109,6 +109,39 @@ class InvestigationOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+# --- Incidents ---
+class IncidentCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=255)
+    category: str = Field(default="intrusion", max_length=64)
+    severity: str = Field(default="high", pattern=r"^(low|medium|high|critical)$")
+    affected_asset: str = Field(default="", max_length=255)
+    containment_notes: str = Field(default="", max_length=5000)
+    assigned_to: str = Field(default="soc-responder", max_length=100)
+
+
+class IncidentUpdate(BaseModel):
+    status: Optional[str] = Field(default=None, pattern=r"^(open|in_progress|contained|resolved)$")
+    severity: Optional[str] = Field(default=None, pattern=r"^(low|medium|high|critical)$")
+    containment_notes: Optional[str] = Field(default=None, max_length=5000)
+    assigned_to: Optional[str] = Field(default=None, max_length=100)
+
+
+class IncidentOut(BaseModel):
+    id: int
+    title: str
+    category: str
+    severity: str
+    status: str
+    affected_asset: str
+    containment_notes: str
+    assigned_to: str
+    created_by: str
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 # --- Scan Records ---
 class ScanRecordOut(BaseModel):
     id: int

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.models.models import AuditLog, Investigation, ScanRecord, User
+from app.models.models import AuditLog, Investigation, ScanRecord, TestRun, User
 from app.services.ai.provider import AIProviderRouter
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
@@ -73,6 +73,17 @@ def get_dashboard_overview(
     recent_audit_count = db.query(func.count(AuditLog.id)).scalar() or 0
     ai_status = AIProviderRouter().provider_status()
 
+    latest_test_run = db.query(TestRun).order_by(TestRun.started_at.desc()).first()
+    if not latest_test_run or latest_test_run.total_tests == 0:
+        verification_state = "attention_required"
+        verification_detail = "No automated test run recorded yet"
+    elif latest_test_run.failed > 0 or latest_test_run.skipped > 0:
+        verification_state = "attention_required"
+        verification_detail = f"{latest_test_run.failed} failed, {latest_test_run.skipped} skipped"
+    else:
+        verification_state = "verified"
+        verification_detail = f"{latest_test_run.passed}/{latest_test_run.total_tests} tests passed"
+
     return {
         "metrics": {
             "total_scans": total_scans,
@@ -112,6 +123,8 @@ def get_dashboard_overview(
             "api_status": "operational",
             "database_status": "connected",
             "ai_provider": ai_status["active_provider"],
+            "verification_state": verification_state,
+            "verification_detail": verification_detail,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         },
     }

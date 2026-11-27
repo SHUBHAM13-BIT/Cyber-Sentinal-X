@@ -2,34 +2,42 @@ import { useEffect, useState } from 'react';
 import { Download, FileText } from 'lucide-react';
 import { api } from '../services/api';
 import { DecryptedText } from '../components/reactbits/DecryptedText';
-import { SpotlightCard } from '../components/reactbits/SpotlightCard';
+import { GlassPanel } from '../components/ui/GlassPanel';
+import { ErrorState, LoadingState } from '../components/ui/StateDisplay';
 
 interface ReportSummary {
   total_scans: number;
   total_investigations: number;
   scans_by_type: Record<string, number>;
   scans_by_severity: Record<string, number>;
-  recent_scans: Array<{
-    id: number;
-    scan_type: string;
-    target: string;
-    risk_score: number;
-    severity: string;
-    summary: string;
-    created_at: string;
-  }>;
 }
 
 export function ReportsPage() {
   const [summary, setSummary] = useState<ReportSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [downloading, setDownloading] = useState(false);
 
+  const load = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api.get<ReportSummary>('/reports/summary');
+      setSummary(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load reports summary');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    api.get<ReportSummary>('/reports/summary').then(setSummary).catch(() => {});
+    load();
   }, []);
 
   const handleDownloadPdf = async () => {
     setDownloading(true);
+    setError('');
     try {
       const blob = await api.get<Blob>('/reports/export/pdf');
       const url = URL.createObjectURL(blob);
@@ -38,6 +46,8 @@ export function ReportsPage() {
       a.download = 'cyber-sentinel-x-report.pdf';
       a.click();
       URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'PDF export failed');
     } finally {
       setDownloading(false);
     }
@@ -69,14 +79,15 @@ export function ReportsPage() {
           <button
             onClick={handleDownloadPdf}
             disabled={downloading}
-            className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#00D4FF] px-4 py-2 text-xs font-semibold text-[#070B14] hover:bg-[#38BDF8] disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             {downloading ? 'Generating PDF...' : 'Export PDF Report'}
           </button>
           <button
             onClick={handleDownloadJson}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/50"
+            disabled={!summary}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#0D1424] px-4 py-2 text-xs font-medium text-slate-200 hover:border-[#00D4FF]/50 disabled:opacity-50"
           >
             <FileText className="h-4 w-4" />
             Export JSON
@@ -84,25 +95,35 @@ export function ReportsPage() {
         </div>
       </div>
 
-      {summary && (
+      {loading && <LoadingState message="Compiling analytics..." />}
+      {error && <ErrorState message={error} onRetry={load} />}
+
+      {!loading && summary && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <SpotlightCard className="p-6 space-y-2">
-            <div className="text-xs font-mono uppercase text-slate-400">Assessment Volume</div>
+          <GlassPanel className="p-6 space-y-2">
+            <div className="font-mono text-xs uppercase text-slate-400">Assessment Volume</div>
             <div className="font-display text-3xl font-bold text-white">{summary.total_scans}</div>
             <div className="text-xs text-slate-400">
               Investigations logged: {summary.total_investigations}
             </div>
-          </SpotlightCard>
-          <SpotlightCard className="p-6 space-y-2">
-            <div className="text-xs font-mono uppercase text-slate-400">By Module</div>
+          </GlassPanel>
+          <GlassPanel className="p-6 space-y-2">
+            <div className="font-mono text-xs uppercase text-slate-400">By Module</div>
             <div className="flex flex-wrap gap-2 pt-1">
-              {Object.entries(summary.scans_by_type).map(([k, v]) => (
-                <span key={k} className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1 font-mono text-xs text-cyan-300">
-                  {k.toUpperCase()}: {v}
-                </span>
-              ))}
+              {Object.keys(summary.scans_by_type).length === 0 ? (
+                <span className="text-xs text-slate-500">No scans recorded yet.</span>
+              ) : (
+                Object.entries(summary.scans_by_type).map(([k, v]) => (
+                  <span
+                    key={k}
+                    className="rounded-lg border border-slate-800 bg-[#070B14] px-3 py-1 font-mono text-xs text-[#00D4FF]"
+                  >
+                    {k.toUpperCase()}: {v}
+                  </span>
+                ))
+              )}
             </div>
-          </SpotlightCard>
+          </GlassPanel>
         </div>
       )}
     </div>

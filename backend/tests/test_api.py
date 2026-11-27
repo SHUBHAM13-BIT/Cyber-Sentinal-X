@@ -51,11 +51,13 @@ def test_auth_required_for_protected_routes(client: TestClient):
 
 
 def test_register_and_me(client: TestClient):
+    import uuid
+    uname = f"qa_analyst_{uuid.uuid4().hex[:6]}"
     reg = client.post(
         "/api/v1/auth/register",
         json={
-            "email": "qa@cybersentinel.org",
-            "username": "qa_analyst",
+            "email": f"{uname}@cybersentinel.org",
+            "username": uname,
             "password": "StrongPassword!123",
         },
     )
@@ -64,7 +66,7 @@ def test_register_and_me(client: TestClient):
 
     me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert me.status_code == 200
-    assert me.json()["username"] == "qa_analyst"
+    assert me.json()["username"] == uname
 
 
 def test_phishing_analysis(client: TestClient):

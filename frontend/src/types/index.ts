@@ -87,6 +87,8 @@ export interface DashboardOverview {
     api_status: string;
     database_status: string;
     ai_provider: string;
+    verification_state?: 'verified' | 'attention_required';
+    verification_detail?: string;
     timestamp: string;
   };
 }

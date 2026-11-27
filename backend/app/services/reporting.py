@@ -3,6 +3,7 @@
 import io
 from datetime import datetime, timezone
 from typing import List
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
@@ -26,7 +27,7 @@ def generate_security_pdf(
     elements.append(Paragraph("CYBER SENTINEL X — SECURITY ASSESSMENT REPORT", styles["Title"]))
     elements.append(
         Paragraph(
-            f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} | Analyst: {generated_by}",
+            f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} | Analyst: {escape(generated_by)}",
             styles["Normal"],
         )
     )

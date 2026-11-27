@@ -1,14 +1,16 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Html, Line } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { GlobeArc, Severity } from '../../types';
+import { WebGLErrorBoundary } from '../ui/WebGLErrorBoundary';
+import { SeverityBadge } from '../ui/SeverityBadge';
 
 const SEVERITY_COLORS: Record<Severity, string> = {
-  critical: '#f43f5e',
-  high: '#f97316',
-  medium: '#eab308',
-  low: '#22d3ee',
+  critical: '#EF4444',
+  high: '#F59E0B',
+  medium: '#8B5CF6',
+  low: '#00D4FF',
 };
 
 function latLngToVec3(lat: number, lng: number, radius: number): THREE.Vector3 {
@@ -20,106 +22,259 @@ function latLngToVec3(lat: number, lng: number, radius: number): THREE.Vector3 {
   return new THREE.Vector3(x, y, z);
 }
 
-function GlobeScene({ arcs }: { arcs: GlobeArc[] }) {
+function GlobeScene({
+  arcs,
+  selectedId,
+  onSelectArc,
+  reducedMotion,
+}: {
+  arcs: GlobeArc[];
+  selectedId: string | null;
+  onSelectArc: (arc: GlobeArc) => void;
+  reducedMotion: boolean;
+}) {
   const groupRef = useRef<THREE.Group>(null);
   const radius = 2.15;
 
   useFrame((_state, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.12;
+    if (groupRef.current && !reducedMotion) {
+      groupRef.current.rotation.y += delta * 0.1;
     }
   });
 
-  const arcCurves = useMemo(() => {
+  const arcObjects = useMemo(() => {
     return arcs.map((arc) => {
       const start = latLngToVec3(arc.srcLat, arc.srcLng, radius);
       const end = latLngToVec3(arc.dstLat, arc.dstLng, radius);
       const mid = start.clone().add(end).multiplyScalar(0.5);
       const dist = start.distanceTo(end);
-      mid.normalize().multiplyScalar(radius + Math.min(1.1, dist * 0.35));
+      if (mid.lengthSq() < 1e-6) {
+        mid.set(0, 1, 0);
+      }
+      mid.normalize().multiplyScalar(radius + Math.min(1.05, Math.max(0.25, dist * 0.35)));
       const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-      const points = curve.getPoints(36).map((p) => [p.x, p.y, p.z] as [number, number, number]);
-      return {
-        arc,
-        start,
-        end,
-        points,
-        color: SEVERITY_COLORS[arc.severity] || '#38bdf8',
-      };
+      const geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(40));
+      const color = SEVERITY_COLORS[arc.severity] || '#00D4FF';
+      const material = new THREE.LineBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0.78,
+      });
+      const lineObj = new THREE.Line(geometry, material);
+      return { arc, start, end, lineObj, geometry, material, color };
     });
   }, [arcs]);
 
+  useEffect(() => {
+    useEffect(() => {
+    return () => {
+      starGeometry.dispose();
+    };
+  }, [starGeometry]);
+
+  return () => {
+      arcObjects.forEach(({ geometry, material }) => {
+        geometry.dispose();
+        material.dispose();
+      });
+    };
+  }, [arcObjects]);
+
+  useEffect(() => {
+    arcObjects.forEach(({ arc, material }) => {
+      material.opacity = selectedId === arc.id ? 1.0 : 0.68;
+    });
+  }, [arcObjects, selectedId]);
+
+  const starGeometry = useMemo(() => {
+    const arr = new Float32Array(180 * 3);
+    for (let i = 0; i < 180; i++) {
+      const r = 4.2 + (i % 5) * 0.45;
+      const theta = i * 2.39996;
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / 180);
+      arr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      arr[i * 3 + 1] = r * Math.cos(phi);
+      arr[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    return geom;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      starGeometry.dispose();
+    };
+  }, [starGeometry]);
+
   return (
-    <group ref={groupRef}>
-      {/* Core dark planet sphere */}
-      <mesh>
-        <sphereGeometry args={[radius, 48, 48]} />
-        <meshStandardMaterial
-          color="#091529"
-          roughness={0.75}
-          metalness={0.25}
-          emissive="#082f49"
-          emissiveIntensity={0.35}
-        />
-      </mesh>
+    <group>
+      {/* Subtle orbital telemetry particles */}
+      <points geometry={starGeometry}>
+        <pointsMaterial size={0.03} color="#00D4FF" transparent opacity={0.45} />
+      </points>
 
-      {/* Wireframe cyber grid */}
-      <mesh>
-        <sphereGeometry args={[radius + 0.015, 28, 28]} />
-        <meshBasicMaterial color="#0ea5e9" wireframe transparent opacity={0.18} />
-      </mesh>
+      <group ref={groupRef}>
+        {/* Core Digital Earth */}
+        <mesh>
+          <sphereGeometry args={[radius, 48, 48]} />
+          <meshStandardMaterial
+            color="#0A1628"
+            roughness={0.7}
+            metalness={0.3}
+            emissive="#0B2447"
+            emissiveIntensity={0.45}
+          />
+        </mesh>
 
-      {/* Atmospheric outer halo */}
-      <mesh>
-        <sphereGeometry args={[radius + 0.14, 36, 36]} />
-        <meshBasicMaterial color="#38bdf8" transparent opacity={0.06} side={THREE.BackSide} />
-      </mesh>
+        {/* Latitude/Longitude Cyber Grid */}
+        <mesh>
+          <sphereGeometry args={[radius + 0.014, 30, 30]} />
+          <meshBasicMaterial color="#00D4FF" wireframe transparent opacity={0.14} />
+        </mesh>
 
-      {/* Threat arcs & endpoints */}
-      {arcCurves.map(({ arc, start, end, points, color }) => (
-        <group key={arc.id}>
-          <Line points={points} color={color} lineWidth={1.8} transparent opacity={0.85} />
-          <mesh position={start}>
-            <sphereGeometry args={[0.045, 12, 12]} />
-            <meshBasicMaterial color={color} />
-          </mesh>
-          <mesh position={end}>
-            <sphereGeometry args={[0.055, 12, 12]} />
-            <meshBasicMaterial color="#e0f2fe" />
-          </mesh>
-          <Html position={start} distanceFactor={8} style={{ pointerEvents: 'none' }}>
-            <div className="whitespace-nowrap rounded bg-slate-950/85 px-1.5 py-0.5 text-[10px] font-mono text-slate-200 border border-slate-700/70">
-              {arc.source}
-            </div>
-          </Html>
-        </group>
-      ))}
+        {/* Orbital Ring */}
+        <mesh rotation={[Math.PI / 2.4, 0.2, 0]}>
+          <torusGeometry args={[radius + 0.42, 0.008, 8, 96]} />
+          <meshBasicMaterial color="#4263EB" transparent opacity={0.35} />
+        </mesh>
+
+        {/* Atmospheric Rim */}
+        <mesh>
+          <sphereGeometry args={[radius + 0.14, 32, 32]} />
+          <meshBasicMaterial color="#00D4FF" transparent opacity={0.05} side={THREE.BackSide} />
+        </mesh>
+
+        {/* Interactive Threat Arcs & Clickable Nodes */}
+        {arcObjects.map(({ arc, start, end, lineObj, color }) => {
+          const isSelected = selectedId === arc.id;
+          useEffect(() => {
+    return () => {
+      starGeometry.dispose();
+    };
+  }, [starGeometry]);
+
+  return (
+            <group key={arc.id}>
+              <primitive object={lineObj} />
+              <mesh
+                position={start}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectArc(arc);
+                }}
+              >
+                <sphereGeometry args={[isSelected ? 0.085 : 0.055, 16, 16]} />
+                <meshBasicMaterial color={color} />
+              </mesh>
+              <mesh
+                position={end}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectArc(arc);
+                }}
+              >
+                <sphereGeometry args={[isSelected ? 0.075 : 0.05, 16, 16]} />
+                <meshBasicMaterial color="#E0F2FE" />
+              </mesh>
+            </group>
+          );
+        })}
+      </group>
     </group>
   );
 }
 
-export function ThreatGlobe3D({ arcs }: { arcs: GlobeArc[] }) {
+export function ThreatGlobe3D({
+  arcs,
+  heightClass = 'h-[400px]',
+}: {
+  arcs: GlobeArc[];
+  heightClass?: string;
+}) {
+  const [selectedId, setSelectedId] = useState<string | null>(arcs[0]?.id || null);
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const activeArc = arcs.find((a) => a.id === selectedId) ?? arcs[0] ?? null;
+
   return (
-    <div className="relative h-[340px] w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#040711]">
-      <div className="pointer-events-none absolute left-4 top-3 z-10 flex items-center gap-2">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" />
-        <span className="text-xs font-mono uppercase tracking-wider text-cyan-300">
-          Global Threat Globe • Live Telemetry
-        </span>
+    <WebGLErrorBoundary title="Global Threat Globe">
+      <div
+        className={`relative w-full overflow-hidden rounded-xl border border-[#00D4FF]/20 bg-[#070B14] ${heightClass}`}
+      >
+        {/* Top-left HUD header */}
+        <div className="pointer-events-none absolute left-4 top-3 z-10 flex flex-wrap items-center gap-2">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[#00D4FF]" />
+          <span className="font-mono text-xs uppercase tracking-wider text-[#00D4FF]">
+            Global Threat Intelligence Globe
+          </span>
+          <span className="rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#F59E0B]">
+            Simulated Demo Telemetry
+          </span>
+        </div>
+
+        {/* Clickable node selector pills */}
+        <div className="absolute bottom-3 left-4 z-10 flex max-w-[60%] flex-wrap gap-1.5">
+          {arcs.map((arc) => (
+            <button
+              key={arc.id}
+              type="button"
+              onClick={() => setSelectedId(arc.id)}
+              className={`rounded-md border px-2 py-1 font-mono text-[10px] transition ${
+                activeArc?.id === arc.id
+                  ? 'border-[#00D4FF] bg-[#00D4FF]/20 text-white'
+                  : 'border-slate-800 bg-[#0D1424]/85 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {arc.source}
+            </button>
+          ))}
+        </div>
+
+        {/* Floating selected threat HUD */}
+        {activeArc && (
+          <div className="absolute right-4 top-12 z-10 w-60 rounded-xl border border-[#00D4FF]/25 bg-[#0D1424]/90 p-3 backdrop-blur-md">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] uppercase text-slate-400">Selected Vector</span>
+              <SeverityBadge value={activeArc.severity} />
+            </div>
+            <div className="mt-1.5 font-display text-sm font-semibold text-white">
+              {activeArc.category}
+            </div>
+            <div className="mt-1 font-mono text-[11px] text-slate-300">
+              {activeArc.source} → {activeArc.target}
+            </div>
+            <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-slate-500">
+              <span>
+                SRC {activeArc.srcLat.toFixed(1)}, {activeArc.srcLng.toFixed(1)}
+              </span>
+              <span>Drag to rotate • Scroll zoom</span>
+            </div>
+          </div>
+        )}
+
+        <Canvas
+          dpr={[1, 1.5]}
+          camera={{ position: [0, 1.2, 5.4], fov: 44 }}
+          onCreated={({ gl }) => {
+            gl.setClearColor('#070B14', 1);
+          }}
+        >
+          <ambientLight intensity={0.75} />
+          <pointLight position={[6, 6, 6]} intensity={1.5} color="#00D4FF" />
+          <pointLight position={[-6, -4, -6]} intensity={0.7} color="#8B5CF6" />
+          <GlobeScene
+            arcs={arcs}
+            selectedId={activeArc?.id || null}
+            onSelectArc={(arc) => setSelectedId(arc.id)}
+            reducedMotion={reducedMotion}
+          />
+          <OrbitControls enablePan={false} minDistance={3.5} maxDistance={8.5} />
+        </Canvas>
       </div>
-      <div className="pointer-events-none absolute bottom-3 left-4 z-10 flex flex-wrap gap-3 text-[11px] font-mono text-slate-400">
-        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-rose-500" />Critical</span>
-        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-orange-500" />High</span>
-        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-yellow-500" />Medium</span>
-        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-cyan-400" />Low</span>
-      </div>
-      <Canvas camera={{ position: [0, 1.4, 5.5], fov: 45 }}>
-        <ambientLight intensity={0.7} />
-        <pointLight position={[6, 6, 6]} intensity={1.4} color="#38bdf8" />
-        <pointLight position={[-6, -4, -6]} intensity={0.6} color="#818cf8" />
-        <GlobeScene arcs={arcs} />
-        <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8.5} />
-      </Canvas>
-    </div>
+    </WebGLErrorBoundary>
   );
 }

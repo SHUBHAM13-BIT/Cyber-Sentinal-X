@@ -13,8 +13,10 @@ Cyber Sentinel X is a full-stack, modular cybersecurity platform featuring a dar
 - **URL & Website Security Scanner**: Non-destructive DNS (`A`, `MX`, `NS`, `TXT`), SSL/TLS certificate inspection, redirect chain tracing, HTTP security header auditing, SSRF protection, and optional VirusTotal enrichment.
 - **Network Security Intelligence**: Authorized-only port exposure checks, service/risk classification, rotating **3D Network Topology** graph, hardening recommendations, and optional AbuseIPDB enrichment.
 - **Vulnerability Intelligence**: Live NVD CVE API v2 search with CVSS severity classification and transparent curated local fallback when offline or rate-limited.
-- **AI Security Assistant**: Configurable multi-provider router (`OpenAI`, `Gemini`, `Anthropic`, `Ollama`, or built-in `Deterministic` rule-based analyzer) — works with **zero external API keys**.
-- **Investigations & Incident Management**: Full case lifecycle (`open` -> `in_progress` -> `contained` -> `closed`), timeline events, evidence JSON, and immutable audit logs.
+- **AI Security Assistant + RAG**: Configurable multi-provider router (`OpenAI`, `Gemini`, `Anthropic`, `Ollama`, or built-in `Deterministic` rule-based analyzer) enriched with Retrieval-Augmented Generation (RAG) citations from the 1,050+ verified cybersecurity knowledge base.
+- **Scalable AI Training & Knowledge Engine**: 1,050+ curated, licensed defensive cases across 8 categories, TF-IDF + SVD cosine vector index (`pgvector`-ready), and scikit-learn ML classifiers (`RandomForest` / `LogisticRegression`) with stratified train/val/test evaluation and promotion gating.
+- **System Health & Testing Center**: Live, persistent test execution dashboard running real `pytest` and `vitest` suites, displaying 15 test categories, module-wise verification status, execution logs, and downloadable test evidence.
+- **Investigations & Incident Management**: Dedicated Investigations and Incident Management workflows, timeline events, evidence JSON, and immutable audit logs.
 - **Reports & Analytics**: Executive PDF report generation (`ReportLab`) and JSON analytics export.
 
 ---

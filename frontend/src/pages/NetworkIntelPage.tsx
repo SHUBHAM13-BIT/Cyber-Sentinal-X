@@ -1,9 +1,14 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { Network } from 'lucide-react';
 import { api } from '../services/api';
 import { DecryptedText } from '../components/reactbits/DecryptedText';
-import { SpotlightCard } from '../components/reactbits/SpotlightCard';
-import { NetworkTopology3D, type TopologyNode } from '../components/three/NetworkTopology3D';
+import { GlassPanel } from '../components/ui/GlassPanel';
+import { LoadingState } from '../components/ui/StateDisplay';
+import type { TopologyNode } from '../components/three/NetworkTopology3D';
+
+const NetworkTopology3D = lazy(() =>
+  import('../components/three/NetworkTopology3D').then((m) => ({ default: m.NetworkTopology3D }))
+);
 
 interface NetworkResult {
   scan_id: number;
@@ -60,9 +65,11 @@ export function NetworkIntelPage() {
         </p>
       </div>
 
-      <NetworkTopology3D nodes={result?.topology_nodes || DEFAULT_TOPOLOGY} />
+      <Suspense fallback={<LoadingState message="Rendering 3D Network Topology..." />}>
+        <NetworkTopology3D nodes={result?.topology_nodes || DEFAULT_TOPOLOGY} />
+      </Suspense>
 
-      <SpotlightCard className="p-6">
+      <GlassPanel className="p-6">
         <form onSubmit={handleAnalyze} className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row">
             <input
@@ -97,11 +104,11 @@ export function NetworkIntelPage() {
             </div>
           )}
         </form>
-      </SpotlightCard>
+      </GlassPanel>
 
       {result && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <SpotlightCard className="p-6 space-y-3">
+          <GlassPanel className="p-6 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-semibold text-white">
                 {result.target} ({result.resolved_ip})
@@ -130,9 +137,9 @@ export function NetworkIntelPage() {
                 ))
               )}
             </div>
-          </SpotlightCard>
+          </GlassPanel>
 
-          <SpotlightCard className="p-6 space-y-3">
+          <GlassPanel className="p-6 space-y-3">
             <h2 className="font-display text-lg font-semibold text-white">
               Hardening Recommendations
             </h2>
@@ -143,7 +150,7 @@ export function NetworkIntelPage() {
                 </li>
               ))}
             </ul>
-          </SpotlightCard>
+          </GlassPanel>
         </div>
       )}
     </div>

@@ -3,11 +3,20 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --bg-primary: #070B14;
+    --bg-secondary: #0D1424;
+    --bg-panel: #111C2E;
+    --accent-cyan: #00D4FF;
+    --accent-blue: #4263EB;
+    --accent-purple: #8B5CF6;
+    --status-success: #22C55E;
+    --status-warning: #F59E0B;
+    --status-critical: #EF4444;
   }
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #050811;
+    background-color: #070B14;
     color: #e2e8f0;
   }
 
@@ -20,36 +29,32 @@
   }
 }
 
-@keyframes shinySweep {
-  0% {
-    background-position: 200% center;
-  }
-  100% {
-    background-position: -200% center;
+.hud-panel {
+  background: linear-gradient(160deg, rgba(17, 28, 46, 0.86) 0%, rgba(13, 20, 36, 0.92) 100%);
+  border: 1px solid rgba(0, 212, 255, 0.14);
+  box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(14px);
+}
+
+.hud-panel-hover:hover {
+  border-color: rgba(0, 212, 255, 0.34);
+  box-shadow: 0 16px 40px -12px rgba(0, 212, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-.shiny-text {
-  background: linear-gradient(
-    110deg,
-    #94a3b8 35%,
-    #38bdf8 50%,
-    #94a3b8 65%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shinySweep 4s linear infinite;
-}
-
-/* Custom SOC scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #070b14;
+  background: #070B14;
 }
 ::-webkit-scrollbar-thumb {
   background: #1e293b;

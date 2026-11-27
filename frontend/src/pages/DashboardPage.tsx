@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -22,14 +22,19 @@ import {
 import { api } from '../services/api';
 import type { DashboardOverview } from '../types';
 import { DecryptedText } from '../components/reactbits/DecryptedText';
-import { SpotlightCard } from '../components/reactbits/SpotlightCard';
-import { ThreatGlobe3D } from '../components/three/ThreatGlobe3D';
+import { GlassPanel } from '../components/ui/GlassPanel';
+import { SeverityBadge } from '../components/ui/SeverityBadge';
+import { ErrorState, LoadingState } from '../components/ui/StateDisplay';
+
+const ThreatGlobe3D = lazy(() =>
+  import('../components/three/ThreatGlobe3D').then((m) => ({ default: m.ThreatGlobe3D }))
+);
 
 const SEV_COLORS: Record<string, string> = {
-  critical: '#f43f5e',
-  high: '#f97316',
-  medium: '#eab308',
-  low: '#22d3ee',
+  critical: '#EF4444',
+  high: '#F59E0B',
+  medium: '#8B5CF6',
+  low: '#00D4FF',
 };
 
 export function DashboardPage() {
@@ -44,7 +49,7 @@ export function DashboardPage() {
       const res = await api.get<DashboardOverview>('/dashboard/overview');
       setData(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load dashboard telemetry');
+      setError(err instanceof Error ? err.message : 'Failed to load command center telemetry');
     } finally {
       setLoading(false);
     }
@@ -54,28 +59,14 @@ export function DashboardPage() {
     load();
   }, []);
 
-  if (loading && !data) {
-    return (
-      <div className="flex h-64 items-center justify-center font-mono text-sm text-cyan-400">
-        Initializing SOC Command Center...
-      </div>
-    );
-  }
-
-  if (error && !data) {
-    return (
-      <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-300">
-        {error}
-      </div>
-    );
-  }
-
+  if (loading && !data) return <LoadingState message="Initializing 3D Command Center..." />;
+  if (error && !data) return <ErrorState message={error} onRetry={load} />;
   if (!data) return null;
 
   const severityChartData = Object.entries(data.severity_breakdown).map(([name, value]) => ({
     name: name.toUpperCase(),
     value,
-    color: SEV_COLORS[name] || '#38bdf8',
+    color: SEV_COLORS[name] || '#00D4FF',
   }));
 
   const typeChartData = Object.entries(data.scan_type_breakdown).map(([name, value]) => ({
@@ -87,95 +78,155 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-            <DecryptedText text="SOC COMMAND CENTER" />
+          <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <DecryptedText text="3D CYBER INTELLIGENCE COMMAND CENTER" />
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Real-time threat intelligence, risk posture, and autonomous incident telemetry.
+            Centralized threat posture, interactive global telemetry, and live SOC operations.
           </p>
         </div>
         <button
           onClick={load}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-300"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#00D4FF]/30 bg-[#111C2E] px-3.5 py-2 text-xs font-medium text-[#00D4FF] transition hover:bg-[#00D4FF]/15"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh Telemetry
+          Sync Telemetry
         </button>
       </div>
 
-      {/* KPI Row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SpotlightCard className="p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono uppercase text-slate-400">Total Scans</span>
-            <Shield className="h-4 w-4 text-cyan-400" />
-          </div>
-          <div className="mt-2 font-display text-3xl font-bold text-white">
-            {data.metrics.total_scans}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">Across Phishing, URL & Network</div>
-        </SpotlightCard>
-
-        <SpotlightCard className="p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono uppercase text-slate-400">Avg Risk Score</span>
-            <AlertTriangle className="h-4 w-4 text-amber-400" />
-          </div>
-          <div className="mt-2 font-display text-3xl font-bold text-white">
-            {data.metrics.average_risk_score}
-            <span className="text-base font-normal text-slate-500">/100</span>
-          </div>
-          <div className="mt-1 text-xs text-slate-400">Composite threat posture</div>
-        </SpotlightCard>
-
-        <SpotlightCard className="p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono uppercase text-slate-400">Open Incidents</span>
-            <FolderKanban className="h-4 w-4 text-rose-400" />
-          </div>
-          <div className="mt-2 font-display text-3xl font-bold text-white">
-            {data.metrics.open_investigations}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">
-            {data.metrics.total_investigations} total investigations
-          </div>
-        </SpotlightCard>
-
-        <SpotlightCard className="p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono uppercase text-slate-400">System Health</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-          </div>
-          <div className="mt-2 flex items-center gap-2 font-display text-xl font-bold text-emerald-300">
-            {data.system_health.api_status.toUpperCase()}
-          </div>
-          <div className="mt-1 flex items-center gap-1.5 text-xs font-mono text-slate-400">
-            <Cpu className="h-3.5 w-3.5 text-cyan-400" />
-            AI: {data.system_health.ai_provider}
-          </div>
-        </SpotlightCard>
-      </div>
-
-      {/* 3D Global Threat Globe + Severity Chart */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <ThreatGlobe3D arcs={data.globe_arcs} />
+      {/* Central Hero: 3D Global Threat Globe + Posture HUD */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-4">
+        <div className="xl:col-span-3">
+          <Suspense fallback={<LoadingState message="Loading 3D Digital Earth..." />}>
+            <ThreatGlobe3D arcs={data.globe_arcs} heightClass="h-[420px]" />
+          </Suspense>
         </div>
 
-        <SpotlightCard className="p-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-1">
+          <GlassPanel interactive className="p-4" delay={0.04}>
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                Scans Executed
+              </span>
+              <Shield className="h-4 w-4 text-[#00D4FF]" />
+            </div>
+            <div className="mt-1 font-display text-2xl font-bold text-white">
+              {data.metrics.total_scans}
+            </div>
+            <div className="text-[11px] text-slate-400">Phishing, URL & Network</div>
+          </GlassPanel>
+
+          <GlassPanel interactive className="p-4" delay={0.08}>
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                Avg Risk Posture
+              </span>
+              <AlertTriangle className="h-4 w-4 text-[#F59E0B]" />
+            </div>
+            <div className="mt-1 font-display text-2xl font-bold text-white">
+              {data.metrics.average_risk_score}
+              <span className="text-sm font-normal text-slate-500">/100</span>
+            </div>
+            <div className="text-[11px] text-slate-400">Composite threat score</div>
+          </GlassPanel>
+
+          <GlassPanel interactive className="p-4" delay={0.12}>
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                Active Cases
+              </span>
+              <FolderKanban className="h-4 w-4 text-[#EF4444]" />
+            </div>
+            <div className="mt-1 font-display text-2xl font-bold text-white">
+              {data.metrics.open_investigations}
+            </div>
+            <div className="text-[11px] text-slate-400">
+              {data.metrics.total_investigations} total investigations
+            </div>
+          </GlassPanel>
+
+          <GlassPanel interactive className="p-4" delay={0.16}>
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                Service & Verification
+              </span>
+              <CheckCircle2 className="h-4 w-4 text-[#22C55E]" />
+            </div>
+            <div className="mt-2 space-y-1.5 font-mono text-[11px]">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-[#22C55E]">
+                  <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
+                  Operational
+                </span>
+                <span className="text-slate-400">{data.system_health.api_status}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span
+                  className={`flex items-center gap-1.5 ${
+                    data.system_health.verification_state === 'verified'
+                      ? 'text-[#00D4FF]'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      data.system_health.verification_state === 'verified'
+                        ? 'bg-[#00D4FF]'
+                        : 'bg-slate-600'
+                    }`}
+                  />
+                  Verified
+                </span>
+                <span className="text-slate-400">
+                  {data.system_health.verification_state === 'verified' ? 'Active' : 'Pending'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span
+                  className={`flex items-center gap-1.5 ${
+                    data.system_health.verification_state === 'attention_required'
+                      ? 'text-[#F59E0B]'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      data.system_health.verification_state === 'attention_required'
+                        ? 'bg-[#F59E0B]'
+                        : 'bg-slate-600'
+                    }`}
+                  />
+                  Attention Required
+                </span>
+                <span className="truncate max-w-[110px] text-slate-400" title={data.system_health.verification_detail}>
+                  {data.system_health.verification_detail || 'Run tests'}
+                </span>
+              </div>
+            </div>
+            <div className="mt-2 flex items-center gap-1.5 border-t border-slate-800/80 pt-1.5 font-mono text-[10px] text-slate-400">
+              <Cpu className="h-3 w-3 text-[#00D4FF]" />
+              AI: {data.system_health.ai_provider}
+            </div>
+          </GlassPanel>
+        </div>
+      </div>
+
+      {/* Analytics & Recent Events */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <GlassPanel className="p-5">
           <h2 className="font-display text-base font-semibold text-white">
-            Threat Severity Distribution
+            Risk Distribution
           </h2>
-          <p className="mb-3 text-xs text-slate-400">Findings grouped by risk classification</p>
-          <div className="h-60">
+          <p className="mb-3 text-xs text-slate-400">Recorded scan findings by severity</p>
+          <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={severityChartData}
                   dataKey="value"
                   nameKey="name"
-                  innerRadius={50}
-                  outerRadius={80}
+                  innerRadius={45}
+                  outerRadius={74}
                   paddingAngle={4}
                 >
                   {severityChartData.map((entry) => (
@@ -184,8 +235,8 @@ export function DashboardPage() {
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0f172a',
-                    border: '1px solid #1e293b',
+                    backgroundColor: '#0D1424',
+                    border: '1px solid rgba(0,212,255,0.25)',
                     borderRadius: '8px',
                     fontSize: '12px',
                   }}
@@ -193,9 +244,9 @@ export function DashboardPage() {
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+          <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
             {severityChartData.map((s) => (
-              <div key={s.name} className="flex items-center justify-between rounded bg-slate-900/70 px-2 py-1">
+              <div key={s.name} className="flex items-center justify-between rounded bg-[#070B14]/70 px-2 py-1">
                 <span className="flex items-center gap-1.5 text-slate-300">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
                   {s.name}
@@ -204,15 +255,12 @@ export function DashboardPage() {
               </div>
             ))}
           </div>
-        </SpotlightCard>
-      </div>
+        </GlassPanel>
 
-      {/* Scan Activity Chart + Recent Scans Table */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <SpotlightCard className="p-5">
+        <GlassPanel className="p-5">
           <h2 className="font-display text-base font-semibold text-white">Module Activity</h2>
-          <p className="mb-3 text-xs text-slate-400">Scans executed per security module</p>
-          <div className="h-56">
+          <p className="mb-3 text-xs text-slate-400">Scans executed per security engine</p>
+          <div className="h-60">
             {typeChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={typeChartData}>
@@ -220,72 +268,50 @@ export function DashboardPage() {
                   <YAxis stroke="#64748b" fontSize={11} allowDecimals={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0f172a',
-                      border: '1px solid #1e293b',
+                      backgroundColor: '#0D1424',
+                      border: '1px solid rgba(0,212,255,0.25)',
                       borderRadius: '8px',
                     }}
                   />
-                  <Bar dataKey="count" fill="#22d3ee" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="count" fill="#00D4FF" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
               <div className="flex h-full items-center justify-center text-xs text-slate-500">
-                Run a scan to populate module telemetry
+                Execute a scan to populate module analytics
               </div>
             )}
           </div>
-        </SpotlightCard>
+        </GlassPanel>
 
-        <SpotlightCard className="p-5 lg:col-span-2">
+        <GlassPanel className="p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-white">
-              Recent Investigation & Scan History
-            </h2>
-            <Activity className="h-4 w-4 text-cyan-400" />
+            <h2 className="font-display text-base font-semibold text-white">Recent Security Events</h2>
+            <Activity className="h-4 w-4 text-[#00D4FF]" />
           </div>
           {data.recent_scans.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-800 p-6 text-center text-xs text-slate-500">
-              No scans recorded yet. Use Phishing Analysis, URL Scanner, or Network Intel to begin.
+              No scans recorded yet. Run Phishing, URL, or Network analysis to populate events.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-800 font-mono text-slate-400">
-                    <th className="pb-2 pr-3">Module</th>
-                    <th className="pb-2 pr-3">Target</th>
-                    <th className="pb-2 pr-3">Risk</th>
-                    <th className="pb-2">Severity</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {data.recent_scans.map((scan) => (
-                    <tr key={scan.id} className="hover:bg-slate-900/50">
-                      <td className="py-2.5 pr-3 font-mono uppercase text-cyan-300">
-                        {scan.scan_type}
-                      </td>
-                      <td className="max-w-[220px] truncate py-2.5 pr-3 text-slate-200">
-                        {scan.target}
-                      </td>
-                      <td className="py-2.5 pr-3 font-mono text-white">{scan.risk_score}/100</td>
-                      <td className="py-2.5">
-                        <span
-                          className="rounded-full px-2 py-0.5 font-mono text-[10px] uppercase"
-                          style={{
-                            backgroundColor: `${SEV_COLORS[scan.severity] || '#38bdf8'}20`,
-                            color: SEV_COLORS[scan.severity] || '#38bdf8',
-                          }}
-                        >
-                          {scan.severity}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="space-y-2.5">
+              {data.recent_scans.slice(0, 6).map((scan) => (
+                <div
+                  key={scan.id}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-[#070B14]/70 px-3 py-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-mono text-[10px] uppercase text-[#00D4FF]">
+                      {scan.scan_type} • {scan.risk_score}/100
+                    </div>
+                    <div className="truncate text-slate-200">{scan.target}</div>
+                  </div>
+                  <SeverityBadge value={scan.severity} />
+                </div>
+              ))}
             </div>
           )}
-        </SpotlightCard>
+        </GlassPanel>
       </div>
     </div>
   );

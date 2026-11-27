@@ -27,6 +27,13 @@ SERVICE_MAP = {
 }
 
 
+def _probe_port(ip: str, port: int) -> bool:
+    """Safely check if a single TCP port is open with a short timeout."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(0.6)
+        return sock.connect_ex((ip, port)) == 0
+
+
 async def analyze_network(
     target: str,
     ports: Optional[List[int]] = None,
@@ -40,24 +47,27 @@ async def analyze_network(
     resolved_ip = socket.gethostbyname(clean_target)
     ip_obj = ipaddress.ip_address(resolved_ip)
 
-    if ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast:
-        raise ValueError("Loopback, link-local, and multicast targets are restricted.")
+    if (
+        ip_obj.is_private
+        or ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_multicast
+        or ip_obj.is_reserved
+    ):
+        raise ValueError("Private, loopback, link-local, reserved, and multicast targets are restricted.")
 
     check_ports = [p for p in (ports or DEFAULT_PORTS) if 1 <= p <= 65535][:25]
     open_ports: List[Dict[str, Any]] = []
 
     for port in check_ports:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-            sock.settimeout(0.6)
-            result = sock.connect_ex((resolved_ip, port))
-            if result == 0:
-                service_name, port_risk = SERVICE_MAP.get(port, ("Unknown", "medium"))
-                open_ports.append({
-                    "port": port,
-                    "service": service_name,
-                    "risk": port_risk,
-                    "state": "open",
-                })
+        if _probe_port(resolved_ip, port):
+            service_name, port_risk = SERVICE_MAP.get(port, ("Unknown", "medium"))
+            open_ports.append({
+                "port": port,
+                "service": service_name,
+                "risk": port_risk,
+                "state": "open",
+            })
 
     # Optional AbuseIPDB enrichment
     abuse_info: Dict[str, Any] = {"enabled": False}

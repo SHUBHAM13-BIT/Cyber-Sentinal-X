@@ -22,19 +22,28 @@ SECURITY_HEADERS = [
 
 
 def _is_private_or_reserved(hostname: str) -> bool:
-    """Prevent SSRF against loopback, private, link-local, or multicast addresses."""
+    """Fail-closed SSRF guard inspecting all IPv4/IPv6 addresses for a hostname."""
     try:
-        ip_str = socket.gethostbyname(hostname)
-        ip_obj = ipaddress.ip_address(ip_str)
-        return (
-            ip_obj.is_private
-            or ip_obj.is_loopback
-            or ip_obj.is_link_local
-            or ip_obj.is_multicast
-            or ip_obj.is_reserved
-        )
-    except Exception:
+        infos = socket.getaddrinfo(hostname, None)
+        if not infos:
+            return True
+        for info in infos:
+            ip_str = info[4][0].split("%")[0]
+            ip_obj = ipaddress.ip_address(ip_str)
+            if getattr(ip_obj, "ipv4_mapped", None):
+                ip_obj = ip_obj.ipv4_mapped
+            if (
+                ip_obj.is_private
+                or ip_obj.is_loopback
+                or ip_obj.is_link_local
+                or ip_obj.is_multicast
+                or ip_obj.is_reserved
+                or ip_obj.is_unspecified
+            ):
+                return True
         return False
+    except Exception:
+        return True
 
 
 def _inspect_dns(hostname: str) -> Dict[str, List[str]]:
@@ -88,8 +97,15 @@ async def scan_url(raw_url: str) -> Dict[str, Any]:
     if _is_private_or_reserved(hostname):
         raise ValueError("Target resolves to a private/loopback/reserved IP and is blocked for SSRF safety.")
 
+    if parsed.port and parsed.port not in (80, 443):
+        raise ValueError("Only standard HTTP (80) and HTTPS (443) ports are permitted.")
+
     dns_records = _inspect_dns(hostname)
-    ssl_info = _inspect_ssl(hostname, parsed.port or 443) if parsed.scheme == "https" or True else {"valid": False}
+    ssl_info = (
+        _inspect_ssl(hostname, parsed.port or 443)
+        if parsed.scheme == "https"
+        else {"valid": False, "error": "Target uses HTTP (no TLS)"}
+    )
 
     redirect_chain: List[Dict[str, Any]] = []
     present_headers: Dict[str, str] = {}
@@ -98,21 +114,29 @@ async def scan_url(raw_url: str) -> Dict[str, Any]:
     http_error = None
 
     try:
-        async with httpx.AsyncClient(follow_redirects=True, timeout=6.0) as client:
-            resp = await client.get(normalized, headers={"User-Agent": "CyberSentinelX-Scanner/1.0"})
-            http_status = resp.status_code
-            for h in resp.history:
-                redirect_chain.append({"url": str(h.url), "status_code": h.status_code})
-            redirect_chain.append({"url": str(resp.url), "status_code": resp.status_code})
-
-            lower_hdrs = {k.lower(): v for k, v in resp.headers.items()}
-            for sec_h in SECURITY_HEADERS:
-                if sec_h in lower_hdrs:
-                    present_headers[sec_h] = lower_hdrs[sec_h]
-                else:
-                    missing_headers.append(sec_h)
-    except Exception as exc:
-        http_error = str(exc)
+        current_url = normalized
+        async with httpx.AsyncClient(follow_redirects=False, timeout=6.0) as client:
+            for _ in range(5):
+                hop_host = (urlparse(current_url).hostname or "").lower()
+                if not hop_host or _is_private_or_reserved(hop_host):
+                    raise ValueError("Redirect target resolves to a private/reserved IP and is blocked for SSRF safety.")
+                resp = await client.get(current_url, headers={"User-Agent": "CyberSentinelX-Scanner/1.0"})
+                redirect_chain.append({"url": str(resp.url), "status_code": resp.status_code})
+                http_status = resp.status_code
+                if resp.is_redirect and "location" in resp.headers:
+                    current_url = str(resp.url.join(resp.headers["location"]))
+                    continue
+                lower_hdrs = {k.lower(): v for k, v in resp.headers.items()}
+                for sec_h in SECURITY_HEADERS:
+                    if sec_h in lower_hdrs:
+                        present_headers[sec_h] = lower_hdrs[sec_h]
+                    else:
+                        missing_headers.append(sec_h)
+                break
+    except ValueError:
+        raise
+    except Exception:
+        http_error = "HTTP inspection failed or timed out"
         missing_headers = list(SECURITY_HEADERS)
 
     # Risk scoring
