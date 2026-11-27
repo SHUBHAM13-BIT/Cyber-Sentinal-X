@@ -1,16 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { GlobeArc, Severity } from '../../types';
 import { WebGLErrorBoundary } from '../ui/WebGLErrorBoundary';
 import { SeverityBadge } from '../ui/SeverityBadge';
 
-const SEVERITY_COLORS: Record<Severity, string> = {
-  critical: '#EF4444',
-  high: '#F59E0B',
-  medium: '#8B5CF6',
-  low: '#00D4FF',
+const SEVERITY_COLORS: Record<Severity, number> = {
+  critical: 0xef4444,
+  high: 0xf59e0b,
+  medium: 0x8b5cf6,
+  low: 0x00d4ff,
 };
 
 function latLngToVec3(lat: number, lng: number, radius: number): THREE.Vector3 {
@@ -22,169 +21,6 @@ function latLngToVec3(lat: number, lng: number, radius: number): THREE.Vector3 {
   return new THREE.Vector3(x, y, z);
 }
 
-function GlobeScene({
-  arcs,
-  selectedId,
-  onSelectArc,
-  reducedMotion,
-}: {
-  arcs: GlobeArc[];
-  selectedId: string | null;
-  onSelectArc: (arc: GlobeArc) => void;
-  reducedMotion: boolean;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const radius = 2.15;
-
-  useFrame((_state, delta) => {
-    if (groupRef.current && !reducedMotion) {
-      groupRef.current.rotation.y += delta * 0.1;
-    }
-  });
-
-  const arcObjects = useMemo(() => {
-    return arcs.map((arc) => {
-      const start = latLngToVec3(arc.srcLat, arc.srcLng, radius);
-      const end = latLngToVec3(arc.dstLat, arc.dstLng, radius);
-      const mid = start.clone().add(end).multiplyScalar(0.5);
-      const dist = start.distanceTo(end);
-      if (mid.lengthSq() < 1e-6) {
-        mid.set(0, 1, 0);
-      }
-      mid.normalize().multiplyScalar(radius + Math.min(1.05, Math.max(0.25, dist * 0.35)));
-      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-      const geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(40));
-      const color = SEVERITY_COLORS[arc.severity] || '#00D4FF';
-      const material = new THREE.LineBasicMaterial({
-        color,
-        transparent: true,
-        opacity: 0.78,
-      });
-      const lineObj = new THREE.Line(geometry, material);
-      return { arc, start, end, lineObj, geometry, material, color };
-    });
-  }, [arcs]);
-
-  useEffect(() => {
-    useEffect(() => {
-    return () => {
-      starGeometry.dispose();
-    };
-  }, [starGeometry]);
-
-  return () => {
-      arcObjects.forEach(({ geometry, material }) => {
-        geometry.dispose();
-        material.dispose();
-      });
-    };
-  }, [arcObjects]);
-
-  useEffect(() => {
-    arcObjects.forEach(({ arc, material }) => {
-      material.opacity = selectedId === arc.id ? 1.0 : 0.68;
-    });
-  }, [arcObjects, selectedId]);
-
-  const starGeometry = useMemo(() => {
-    const arr = new Float32Array(180 * 3);
-    for (let i = 0; i < 180; i++) {
-      const r = 4.2 + (i % 5) * 0.45;
-      const theta = i * 2.39996;
-      const phi = Math.acos(1 - (2 * (i + 0.5)) / 180);
-      arr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      arr[i * 3 + 1] = r * Math.cos(phi);
-      arr[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-    }
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    return geom;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      starGeometry.dispose();
-    };
-  }, [starGeometry]);
-
-  return (
-    <group>
-      {/* Subtle orbital telemetry particles */}
-      <points geometry={starGeometry}>
-        <pointsMaterial size={0.03} color="#00D4FF" transparent opacity={0.45} />
-      </points>
-
-      <group ref={groupRef}>
-        {/* Core Digital Earth */}
-        <mesh>
-          <sphereGeometry args={[radius, 48, 48]} />
-          <meshStandardMaterial
-            color="#0A1628"
-            roughness={0.7}
-            metalness={0.3}
-            emissive="#0B2447"
-            emissiveIntensity={0.45}
-          />
-        </mesh>
-
-        {/* Latitude/Longitude Cyber Grid */}
-        <mesh>
-          <sphereGeometry args={[radius + 0.014, 30, 30]} />
-          <meshBasicMaterial color="#00D4FF" wireframe transparent opacity={0.14} />
-        </mesh>
-
-        {/* Orbital Ring */}
-        <mesh rotation={[Math.PI / 2.4, 0.2, 0]}>
-          <torusGeometry args={[radius + 0.42, 0.008, 8, 96]} />
-          <meshBasicMaterial color="#4263EB" transparent opacity={0.35} />
-        </mesh>
-
-        {/* Atmospheric Rim */}
-        <mesh>
-          <sphereGeometry args={[radius + 0.14, 32, 32]} />
-          <meshBasicMaterial color="#00D4FF" transparent opacity={0.05} side={THREE.BackSide} />
-        </mesh>
-
-        {/* Interactive Threat Arcs & Clickable Nodes */}
-        {arcObjects.map(({ arc, start, end, lineObj, color }) => {
-          const isSelected = selectedId === arc.id;
-          useEffect(() => {
-    return () => {
-      starGeometry.dispose();
-    };
-  }, [starGeometry]);
-
-  return (
-            <group key={arc.id}>
-              <primitive object={lineObj} />
-              <mesh
-                position={start}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectArc(arc);
-                }}
-              >
-                <sphereGeometry args={[isSelected ? 0.085 : 0.055, 16, 16]} />
-                <meshBasicMaterial color={color} />
-              </mesh>
-              <mesh
-                position={end}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectArc(arc);
-                }}
-              >
-                <sphereGeometry args={[isSelected ? 0.075 : 0.05, 16, 16]} />
-                <meshBasicMaterial color="#E0F2FE" />
-              </mesh>
-            </group>
-          );
-        })}
-      </group>
-    </group>
-  );
-}
-
 export function ThreatGlobe3D({
   arcs,
   heightClass = 'h-[400px]',
@@ -192,20 +28,193 @@ export function ThreatGlobe3D({
   arcs: GlobeArc[];
   heightClass?: string;
 }) {
+  const mountRef = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<string | null>(arcs[0]?.id || null);
-  const reducedMotion =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [webglFailed, setWebglFailed] = useState(false);
 
   const activeArc = arcs.find((a) => a.id === selectedId) ?? arcs[0] ?? null;
 
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    } catch {
+      setWebglFailed(true);
+      return;
+    }
+
+    const width = container.clientWidth || 640;
+    const height = container.clientHeight || 400;
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setClearColor(0x070b14, 1);
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
+    camera.position.set(0, 1.2, 5.4);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enablePan = false;
+    controls.enableDamping = true;
+    controls.minDistance = 3.5;
+    controls.maxDistance = 8.5;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const keyLight = new THREE.PointLight(0x00d4ff, 1.8, 25);
+    keyLight.position.set(6, 6, 6);
+    scene.add(keyLight);
+    const rimLight = new THREE.PointLight(0x8b5cf6, 0.9, 25);
+    rimLight.position.set(-6, -4, -6);
+    scene.add(rimLight);
+
+    const disposables: Array<{ dispose: () => void }> = [];
+
+    // Orbital telemetry particles
+    const starArr = new Float32Array(180 * 3);
+    for (let i = 0; i < 180; i++) {
+      const r = 4.2 + (i % 5) * 0.45;
+      const theta = i * 2.39996;
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / 180);
+      starArr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starArr[i * 3 + 1] = r * Math.cos(phi);
+      starArr[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starArr, 3));
+    const starMat = new THREE.PointsMaterial({ size: 0.03, color: 0x00d4ff, transparent: true, opacity: 0.45 });
+    scene.add(new THREE.Points(starGeo, starMat));
+    disposables.push(starGeo, starMat);
+
+    const globeGroup = new THREE.Group();
+    scene.add(globeGroup);
+
+    const radius = 2.15;
+    const earthGeo = new THREE.SphereGeometry(radius, 48, 48);
+    const earthMat = new THREE.MeshStandardMaterial({
+      color: 0x0a1628,
+      roughness: 0.7,
+      metalness: 0.3,
+      emissive: 0x0b2447,
+      emissiveIntensity: 0.45,
+    });
+    globeGroup.add(new THREE.Mesh(earthGeo, earthMat));
+    disposables.push(earthGeo, earthMat);
+
+    const wireGeo = new THREE.SphereGeometry(radius + 0.015, 28, 28);
+    const wireMat = new THREE.MeshBasicMaterial({ color: 0x00d4ff, wireframe: true, transparent: true, opacity: 0.15 });
+    globeGroup.add(new THREE.Mesh(wireGeo, wireMat));
+    disposables.push(wireGeo, wireMat);
+
+    const ringGeo = new THREE.TorusGeometry(radius + 0.42, 0.008, 8, 96);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x4263eb, transparent: true, opacity: 0.35 });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.rotation.set(Math.PI / 2.4, 0.2, 0);
+    globeGroup.add(ringMesh);
+    disposables.push(ringGeo, ringMat);
+
+    const clickableMeshes: THREE.Mesh[] = [];
+    arcs.forEach((arc) => {
+      const start = latLngToVec3(arc.srcLat, arc.srcLng, radius);
+      const end = latLngToVec3(arc.dstLat, arc.dstLng, radius);
+      const mid = start.clone().add(end).multiplyScalar(0.5);
+      if (mid.lengthSq() < 1e-6) mid.set(0, 1, 0);
+      mid.normalize().multiplyScalar(radius + Math.min(1.05, Math.max(0.25, start.distanceTo(end) * 0.35)));
+
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+      const lineGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(40));
+      const colorHex = SEVERITY_COLORS[arc.severity] ?? 0x00d4ff;
+      const lineMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.8 });
+      globeGroup.add(new THREE.Line(lineGeo, lineMat));
+      disposables.push(lineGeo, lineMat);
+
+      const srcGeo = new THREE.SphereGeometry(0.06, 14, 14);
+      const srcMat = new THREE.MeshBasicMaterial({ color: colorHex });
+      const srcMesh = new THREE.Mesh(srcGeo, srcMat);
+      srcMesh.position.copy(start);
+      srcMesh.userData = { arcId: arc.id };
+      globeGroup.add(srcMesh);
+      clickableMeshes.push(srcMesh);
+      disposables.push(srcGeo, srcMat);
+
+      const dstGeo = new THREE.SphereGeometry(0.05, 14, 14);
+      const dstMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+      const dstMesh = new THREE.Mesh(dstGeo, dstMat);
+      dstMesh.position.copy(end);
+      dstMesh.userData = { arcId: arc.id };
+      globeGroup.add(dstMesh);
+      clickableMeshes.push(dstMesh);
+      disposables.push(dstGeo, dstMat);
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const handleClick = (e: MouseEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData?.arcId) {
+        setSelectedId(hits[0].object.userData.arcId);
+      }
+    };
+    renderer.domElement.addEventListener('click', handleClick);
+
+    const handleResize = () => {
+      if (!container) return;
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 400;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    window.addEventListener('resize', handleResize);
+
+    let animId = 0;
+    let lastTime = performance.now();
+    const animate = (now: number) => {
+      const delta = (now - lastTime) / 1000;
+      lastTime = now;
+      if (!reducedMotion) {
+        globeGroup.rotation.y += delta * 0.12;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+      animId = requestAnimationFrame(animate);
+    };
+    animId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', handleResize);
+      renderer.domElement.removeEventListener('click', handleClick);
+      controls.dispose();
+      disposables.forEach((d) => d.dispose());
+      renderer.dispose();
+    };
+  }, [arcs]);
+
+  if (webglFailed) {
+    return (
+      <div className={`flex items-center justify-center rounded-xl border border-[#00D4FF]/20 bg-[#070B14] p-6 text-xs text-slate-400 ${heightClass}`}>
+        WebGL context unavailable — 2D telemetry remains active.
+      </div>
+    );
+  }
+
   return (
     <WebGLErrorBoundary title="Global Threat Globe">
-      <div
-        className={`relative w-full overflow-hidden rounded-xl border border-[#00D4FF]/20 bg-[#070B14] ${heightClass}`}
-      >
-        {/* Top-left HUD header */}
+      <div className={`relative w-full overflow-hidden rounded-xl border border-[#00D4FF]/20 bg-[#070B14] ${heightClass}`}>
         <div className="pointer-events-none absolute left-4 top-3 z-10 flex flex-wrap items-center gap-2">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#00D4FF]" />
           <span className="font-mono text-xs uppercase tracking-wider text-[#00D4FF]">
@@ -216,7 +225,6 @@ export function ThreatGlobe3D({
           </span>
         </div>
 
-        {/* Clickable node selector pills */}
         <div className="absolute bottom-3 left-4 z-10 flex max-w-[60%] flex-wrap gap-1.5">
           {arcs.map((arc) => (
             <button
@@ -234,7 +242,6 @@ export function ThreatGlobe3D({
           ))}
         </div>
 
-        {/* Floating selected threat HUD */}
         {activeArc && (
           <div className="absolute right-4 top-12 z-10 w-60 rounded-xl border border-[#00D4FF]/25 bg-[#0D1424]/90 p-3 backdrop-blur-md">
             <div className="flex items-center justify-between gap-2">
@@ -256,24 +263,7 @@ export function ThreatGlobe3D({
           </div>
         )}
 
-        <Canvas
-          dpr={[1, 1.5]}
-          camera={{ position: [0, 1.2, 5.4], fov: 44 }}
-          onCreated={({ gl }) => {
-            gl.setClearColor('#070B14', 1);
-          }}
-        >
-          <ambientLight intensity={0.75} />
-          <pointLight position={[6, 6, 6]} intensity={1.5} color="#00D4FF" />
-          <pointLight position={[-6, -4, -6]} intensity={0.7} color="#8B5CF6" />
-          <GlobeScene
-            arcs={arcs}
-            selectedId={activeArc?.id || null}
-            onSelectArc={(arc) => setSelectedId(arc.id)}
-            reducedMotion={reducedMotion}
-          />
-          <OrbitControls enablePan={false} minDistance={3.5} maxDistance={8.5} />
-        </Canvas>
+        <div ref={mountRef} className="h-full w-full" />
       </div>
     </WebGLErrorBoundary>
   );

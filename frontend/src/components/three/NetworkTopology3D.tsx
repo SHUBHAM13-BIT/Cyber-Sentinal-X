@@ -1,7 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { WebGLErrorBoundary } from '../ui/WebGLErrorBoundary';
 import { SeverityBadge } from '../ui/SeverityBadge';
 
@@ -12,100 +11,161 @@ export interface TopologyNode {
   port?: number;
 }
 
-function TopologyScene({
-  nodes,
-  selectedId,
-  onSelect,
-  reducedMotion,
-}: {
-  nodes: TopologyNode[];
-  selectedId: string | null;
-  onSelect: (node: TopologyNode) => void;
-  reducedMotion: boolean;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
+export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
+  const mountRef = useRef<HTMLDivElement>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(nodes[0]?.id || null);
+  const [webglFailed, setWebglFailed] = useState(false);
 
-  useFrame((_state, delta) => {
-    if (groupRef.current && !reducedMotion) {
-      groupRef.current.rotation.y += delta * 0.18;
+  const active = nodes.find((n) => n.id === selectedId) ?? nodes[0] ?? null;
+
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    } catch {
+      setWebglFailed(true);
+      return;
     }
-  });
 
-  const coreNode = nodes.find((n) => n.role === 'core') || {
-    id: 'core',
-    label: 'Perimeter Gateway',
-    role: 'core' as const,
-  };
+    const width = container.clientWidth || 640;
+    const height = container.clientHeight || 320;
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setClearColor(0x070b14, 1);
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
 
-  const satellites = useMemo(() => {
-    const others = nodes.filter((n) => n.role !== 'core');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    camera.position.set(0, 2.0, 5.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enablePan = false;
+    controls.enableDamping = true;
+    controls.minDistance = 3.0;
+    controls.maxDistance = 8.5;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const light = new THREE.PointLight(0x00d4ff, 1.5, 25);
+    light.position.set(5, 5, 5);
+    scene.add(light);
+
+    const disposables: Array<{ dispose: () => void }> = [];
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // Segmentation rings
+    [
+      { r1: 1.93, r2: 1.96, color: 0x00d4ff, op: 0.22 },
+      { r1: 2.53, r2: 2.56, color: 0xef4444, op: 0.18 },
+    ].forEach((ring) => {
+      const rGeo = new THREE.RingGeometry(ring.r1, ring.r2, 64);
+      const rMat = new THREE.MeshBasicMaterial({ color: ring.color, side: THREE.DoubleSide, transparent: true, opacity: ring.op });
+      const rMesh = new THREE.Mesh(rGeo, rMat);
+      rMesh.rotation.x = Math.PI / 2;
+      group.add(rMesh);
+      disposables.push(rGeo, rMat);
+    });
+
+    const clickableMeshes: THREE.Mesh[] = [];
+    const coreNode = nodes.find((n) => n.role === 'core');
+    if (coreNode) {
+      const cGeo = new THREE.OctahedronGeometry(0.42, 1);
+      const cMat = new THREE.MeshStandardMaterial({ color: 0x00d4ff, emissive: 0x4263eb, emissiveIntensity: 0.65 });
+      const cMesh = new THREE.Mesh(cGeo, cMat);
+      cMesh.userData = { nodeId: coreNode.id };
+      group.add(cMesh);
+      clickableMeshes.push(cMesh);
+      disposables.push(cGeo, cMat);
+    }
+
+    const satellites = nodes.filter((n) => n.role !== 'core');
     const origin = new THREE.Vector3(0, 0, 0);
-    return others.map((node, idx) => {
-      const angle = (idx / Math.max(1, others.length)) * Math.PI * 2;
+    satellites.forEach((node, idx) => {
+      const angle = (idx / Math.max(1, satellites.length)) * Math.PI * 2;
       const radius = node.role === 'risk' ? 2.55 : 1.95;
       const elevation = (idx % 2 === 0 ? 1 : -1) * 0.55;
       const pos = new THREE.Vector3(Math.cos(angle) * radius, elevation, Math.sin(angle) * radius);
-      const color = node.role === 'risk' ? '#EF4444' : '#00D4FF';
-      const geometry = new THREE.BufferGeometry().setFromPoints([origin, pos]);
-      const material = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.65 });
-      const lineObj = new THREE.Line(geometry, material);
-      return { node, pos, color, lineObj };
+      const color = node.role === 'risk' ? 0xef4444 : 0x00d4ff;
+
+      const lGeo = new THREE.BufferGeometry().setFromPoints([origin, pos]);
+      const lMat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.65 });
+      group.add(new THREE.Line(lGeo, lMat));
+      disposables.push(lGeo, lMat);
+
+      const sGeo = new THREE.SphereGeometry(0.18, 18, 18);
+      const sMat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5 });
+      const sMesh = new THREE.Mesh(sGeo, sMat);
+      sMesh.position.copy(pos);
+      sMesh.userData = { nodeId: node.id };
+      group.add(sMesh);
+      clickableMeshes.push(sMesh);
+      disposables.push(sGeo, sMat);
     });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const handleClick = (e: MouseEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData?.nodeId) {
+        setSelectedId(hits[0].object.userData.nodeId);
+      }
+    };
+    renderer.domElement.addEventListener('click', handleClick);
+
+    const handleResize = () => {
+      if (!container) return;
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 320;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    window.addEventListener('resize', handleResize);
+
+    let animId = 0;
+    let lastTime = performance.now();
+    const animate = (now: number) => {
+      const delta = (now - lastTime) / 1000;
+      lastTime = now;
+      if (!reducedMotion) {
+        group.rotation.y += delta * 0.18;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+      animId = requestAnimationFrame(animate);
+    };
+    animId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', handleResize);
+      renderer.domElement.removeEventListener('click', handleClick);
+      controls.dispose();
+      disposables.forEach((d) => d.dispose());
+      renderer.dispose();
+    };
   }, [nodes]);
 
-  return (
-    <group ref={groupRef}>
-      {/* Segmentation rings */}
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.93, 1.96, 64]} />
-        <meshBasicMaterial color="#00D4FF" side={THREE.DoubleSide} transparent opacity={0.22} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[2.53, 2.56, 64]} />
-        <meshBasicMaterial color="#EF4444" side={THREE.DoubleSide} transparent opacity={0.18} />
-      </mesh>
-
-      {/* Core node */}
-      <mesh
-        position={[0, 0, 0]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect(coreNode);
-        }}
-      >
-        <octahedronGeometry args={[0.42, 1]} />
-        <meshStandardMaterial color="#00D4FF" emissive="#4263EB" emissiveIntensity={0.65} />
-      </mesh>
-
-      {/* Satellite nodes */}
-      {satellites.map(({ node, pos, color, lineObj }) => {
-        const isSelected = selectedId === node.id;
-        return (
-          <group key={node.id}>
-            <primitive object={lineObj} />
-            <mesh
-              position={pos}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelect(node);
-              }}
-            >
-              <sphereGeometry args={[isSelected ? 0.24 : 0.17, 18, 18]} />
-              <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} />
-            </mesh>
-          </group>
-        );
-      })}
-    </group>
-  );
-}
-
-export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
-  const [selected, setSelected] = useState<TopologyNode | null>(nodes[0] || null);
-  const reducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const active = selected || nodes[0] || null;
+  if (webglFailed) {
+    return (
+      <div className="flex h-[320px] items-center justify-center rounded-xl border border-[#00D4FF]/20 bg-[#070B14] p-6 text-xs text-slate-400">
+        WebGL context unavailable — network topology table remains active.
+      </div>
+    );
+  }
 
   return (
     <WebGLErrorBoundary title="3D Network Topology">
@@ -117,13 +177,12 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
           </span>
         </div>
 
-        {/* Node quick-select pills */}
         <div className="absolute bottom-3 left-4 z-10 flex max-w-[65%] flex-wrap gap-1.5">
           {nodes.map((n) => (
             <button
               key={n.id}
               type="button"
-              onClick={() => setSelected(n)}
+              onClick={() => setSelectedId(n.id)}
               className={`rounded-md border px-2 py-1 font-mono text-[10px] transition ${
                 active?.id === n.id
                   ? 'border-[#00D4FF] bg-[#00D4FF]/20 text-white'
@@ -153,17 +212,7 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
           </div>
         )}
 
-        <Canvas dpr={[1, 1.5]} camera={{ position: [0, 2.0, 5.2], fov: 45 }}>
-          <ambientLight intensity={0.8} />
-          <pointLight position={[5, 5, 5]} intensity={1.3} color="#00D4FF" />
-          <TopologyScene
-            nodes={nodes}
-            selectedId={active?.id || null}
-            onSelect={setSelected}
-            reducedMotion={reducedMotion}
-          />
-          <OrbitControls enablePan={false} minDistance={3.0} maxDistance={8.5} />
-        </Canvas>
+        <div ref={mountRef} className="h-full w-full" />
       </div>
     </WebGLErrorBoundary>
   );
