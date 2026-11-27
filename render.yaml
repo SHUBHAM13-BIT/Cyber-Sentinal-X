@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: cyber-sentinel-x-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AI_PROVIDER
+        value: auto
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cyber-sentinel-x-db
+          property: connectionString
+
+  - type: web
+    name: cyber-sentinel-x-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://cyber-sentinel-x-api.onrender.com/api/v1
+
+databases:
+  - name: cyber-sentinel-x-db
+    databaseName: cybersentinel
+    user: cybersentinel
+    plan: free

@@ -1,0 +1,48 @@
+# Cyber Sentinel X
+
+**Autonomous AI-Assisted Cybersecurity Intelligence & SOC Operations Platform**
+
+Cyber Sentinel X is a full-stack, modular cybersecurity platform featuring a dark-mode SOC command center, interactive 3D visualizations (Global Threat Globe & Rotating 3D Network Topology), real non-destructive security scanners, an environment-configurable AI Security Assistant with automatic deterministic fallback, incident & evidence management, and PDF reporting.
+
+---
+
+## Key Features
+
+- **3D SOC Command Center (`Dashboard`)**: Interactive 3D Global Threat Globe (`Three.js`), live risk KPIs, severity & module analytics (`Recharts`), scan history, and system health telemetry.
+- **Phishing & Email Analysis**: Raw email header parsing, SPF/DKIM/DMARC inspection (header + live DNS TXT lookup), suspicious URL & homoglyph detection, and AI investigation reports.
+- **URL & Website Security Scanner**: Non-destructive DNS (`A`, `MX`, `NS`, `TXT`), SSL/TLS certificate inspection, redirect chain tracing, HTTP security header auditing, SSRF protection, and optional VirusTotal enrichment.
+- **Network Security Intelligence**: Authorized-only port exposure checks, service/risk classification, rotating **3D Network Topology** graph, hardening recommendations, and optional AbuseIPDB enrichment.
+- **Vulnerability Intelligence**: Live NVD CVE API v2 search with CVSS severity classification and transparent curated local fallback when offline or rate-limited.
+- **AI Security Assistant**: Configurable multi-provider router (`OpenAI`, `Gemini`, `Anthropic`, `Ollama`, or built-in `Deterministic` rule-based analyzer) — works with **zero external API keys**.
+- **Investigations & Incident Management**: Full case lifecycle (`open` -> `in_progress` -> `contained` -> `closed`), timeline events, evidence JSON, and immutable audit logs.
+- **Reports & Analytics**: Executive PDF report generation (`ReportLab`) and JSON analytics export.
+
+---
+
+## Tech Stack
+
+- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS v4, Three.js (`@react-three/fiber`, `@react-three/drei`), Recharts, Lucide Icons, React Bits animated components.
+- **Backend**: Python FastAPI, SQLAlchemy 2.0 (SQLite default, PostgreSQL-ready via `DATABASE_URL`), Pydantic v2, JWT (`python-jose`), `bcrypt`, `dnspython`, `httpx`, `reportlab`.
+- **Deployment**: Render Blueprint (`render.yaml`) & `backend/Dockerfile`.
+
+---
+
+## Quick Start
+
+See [INSTALLATION.md](./INSTALLATION.md) for full setup instructions, or run locally:
+
+```bash
+# Backend
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate  |  Linux/Mac: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+
+# Frontend (new terminal)
+cd frontend
+npm install
+npm run dev
+```
+
+Default local development login: `analyst` / `SentinelX!2026` (change or register new analysts in production).
