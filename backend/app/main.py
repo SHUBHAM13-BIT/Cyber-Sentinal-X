@@ -19,6 +19,7 @@ from app.api.routes import (
     knowledge,
     reports,
     scanners,
+    seo,
     settings as settings_routes,
     testing,
     threat_intel,
@@ -121,6 +122,7 @@ def health_check():
 
 
 API_PREFIX = "/api/v1"
+app.include_router(seo.router)  # SEO routes at root: /robots.txt, /sitemap.xml, /llms.txt
 app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(dashboard.router, prefix=API_PREFIX)
 app.include_router(threat_intel.router, prefix=API_PREFIX)
