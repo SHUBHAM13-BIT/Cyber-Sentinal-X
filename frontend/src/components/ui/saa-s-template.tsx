@@ -43,13 +43,13 @@ Button.displayName = "Button";
 
 export interface NavigationProps {
   brandName?: string;
-  onSignIn?: () => void;
-  onSignUp?: () => void;
+  onAction?: () => void;
+  actionLabel?: string;
 }
 
 // Navigation Component
 export const Navigation = React.memo(
-  ({ brandName = "Cyber Sentinel X", onSignIn, onSignUp }: NavigationProps) => {
+  ({ brandName = "Cyber Sentinel X", onAction, actionLabel = "Explore Platform" }: NavigationProps) => {
     const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
     return (
@@ -83,11 +83,8 @@ export const Navigation = React.memo(
             </div>
 
             <div className="hidden md:flex items-center gap-3">
-              <Button type="button" variant="ghost" size="sm" onClick={onSignIn}>
-                Sign in
-              </Button>
-              <Button type="button" variant="default" size="sm" onClick={onSignUp}>
-                Get Started
+              <Button type="button" variant="default" size="sm" onClick={onAction}>
+                {actionLabel}
               </Button>
             </div>
 
@@ -129,25 +126,14 @@ export const Navigation = React.memo(
               <div className="flex flex-col gap-2 pt-4 border-t border-gray-800/50">
                 <Button
                   type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onSignIn?.();
-                  }}
-                >
-                  Sign in
-                </Button>
-                <Button
-                  type="button"
                   variant="default"
                   size="sm"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    onSignUp?.();
+                    onAction?.();
                   }}
                 >
-                  Get Started
+                  {actionLabel}
                 </Button>
               </div>
             </div>
@@ -315,23 +301,21 @@ export const Hero = React.memo(
 Hero.displayName = "Hero";
 
 export interface ComponentProps {
-  onSignIn?: () => void;
-  onSignUp?: () => void;
+  onAction?: () => void;
   heroProps?: HeroProps;
   children?: React.ReactNode;
 }
 
 // Main Component
 export default function Component({
-  onSignIn,
-  onSignUp,
+  onAction,
   heroProps,
   children,
 }: ComponentProps = {}) {
   return (
     <main className="saas-template-root min-h-screen bg-[#070B14] text-white">
-      <Navigation onSignIn={onSignIn} onSignUp={onSignUp} />
-      <Hero onCtaClick={onSignIn} {...heroProps} />
+      <Navigation onAction={onAction} />
+      <Hero onCtaClick={onAction} {...heroProps} />
       {children}
     </main>
   );

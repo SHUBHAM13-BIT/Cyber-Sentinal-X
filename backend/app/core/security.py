@@ -1,78 +1,51 @@
-"""Authentication, password hashing, and RBAC dependencies."""
+"""Public operator resolution (authentication & login gates removed)."""
 
-from datetime import datetime, timedelta, timezone
-from typing import Optional
-
-import bcrypt
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+import secrets
+from fastapi import Depends
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+import bcrypt
 from app.core.database import get_db
 from app.models.models import User
 
-settings = get_settings()
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 
-
-def hash_password(password: str) -> str:
-    """Hash a plaintext password using bcrypt."""
+def _hash_unusable_password() -> str:
+    """Generate a non-empty bcrypt hash for system operator records."""
     salt = bcrypt.gensalt()
-    return bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
+    return bcrypt.hashpw(secrets.token_bytes(32), salt).decode("utf-8")
 
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify a plaintext password against its bcrypt hash."""
-    return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+def get_current_user(db: Session = Depends(get_db)) -> User:
+    """Return an active public SOC operator without requiring authentication.
 
-
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
-    """Create a signed JWT access token."""
-    to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + (
-        expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    Preserves existing User database records while allowing public access to all
+    platform routes and audit logs.
+    """
+    user = (
+        db.query(User)
+        .filter(User.is_active == True, User.role == "admin")  # noqa: E712
+        .first()
     )
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
-
-
-def get_current_user(
-    token: Optional[str] = Depends(oauth2_scheme),
-    db: Session = Depends(get_db),
-) -> User:
-    """Resolve and validate the authenticated user from a Bearer JWT."""
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate authentication credentials",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
-    if not token:
-        raise credentials_exception
-    try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        username: Optional[str] = payload.get("sub")
-        if username is None:
-            raise credentials_exception
-    except JWTError as exc:
-        raise credentials_exception from exc
-
-    user = db.query(User).filter(User.username == username).first()
-    if user is None or not user.is_active:
-        raise credentials_exception
+    if user is None:
+        user = db.query(User).filter(User.is_active == True).first()  # noqa: E712
+    if user is None:
+        user = User(
+            email="public@cybersentinel.local",
+            username="public-analyst",
+            hashed_password=_hash_unusable_password(),
+            role="admin",
+            is_active=True,
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
     return user
 
 
-def require_role(*allowed_roles: str):
-    """Dependency factory enforcing RBAC roles."""
+def require_role(*_allowed_roles: str):
+    """Pass-through dependency for public access mode."""
 
-    def _role_checker(current_user: User = Depends(get_current_user)) -> User:
-        if current_user.role not in allowed_roles:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Insufficient permissions for this operation",
-            )
+    def _public_operator(current_user: User = Depends(get_current_user)) -> User:
         return current_user
 
-    return _role_checker
+    return _public_operator

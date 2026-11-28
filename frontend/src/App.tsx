@@ -1,8 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
 import { SidebarLayout } from './components/layout/SidebarLayout';
-import { LandingPage } from './pages/LandingPage';
-import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ThreatIntelPage } from './pages/ThreatIntelPage';
 import { GlobalThreatMapPage } from './pages/GlobalThreatMapPage';
@@ -26,29 +23,8 @@ import { ContinuousImprovementPage } from './pages/ContinuousImprovementPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 function AppRoutes() {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070B14] font-mono text-sm text-[#00D4FF]">
-        Initializing Cyber Sentinel X...
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
-    );
-  }
-
   return (
     <Routes>
-      <Route path="/login" element={<Navigate to="/" replace />} />
       <Route element={<SidebarLayout />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/threat-intel" element={<ThreatIntelPage />} />
@@ -79,10 +55,8 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
-    </AuthProvider>
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }

@@ -5,12 +5,6 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-# Block access to private/authenticated dashboard internals for crawlers
-# (These pages require login and return no meaningful public content)
-Disallow: /settings
-Disallow: /testing-center
-Disallow: /agent-ops
-
 # Sitemap reference
 Sitemap: https://cyber-sentinel-x-web.onrender.com/sitemap.xml
 

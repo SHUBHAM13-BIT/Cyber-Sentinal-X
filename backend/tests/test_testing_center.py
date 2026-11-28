@@ -28,12 +28,7 @@ def client():
 
 @pytest.fixture(scope="module")
 def auth_headers(client: TestClient) -> dict:
-    resp = client.post(
-        "/api/v1/auth/login",
-        json={"username": "analyst", "password": "SentinelX!2026"},
-    )
-    assert resp.status_code == 200
-    return {"Authorization": f"Bearer {resp.json()['access_token']}"}
+    return {}
 
 
 def test_testing_dashboard_initial_not_tested(client: TestClient, auth_headers: dict):

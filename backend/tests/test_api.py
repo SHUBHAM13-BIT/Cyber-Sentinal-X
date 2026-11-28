@@ -27,14 +27,8 @@ def client():
         test_db.unlink()
 
 
-def _auth_headers(client: TestClient) -> dict:
-    resp = client.post(
-        "/api/v1/auth/login",
-        json={"username": "analyst", "password": "SentinelX!2026"},
-    )
-    assert resp.status_code == 200
-    token = resp.json()["access_token"]
-    return {"Authorization": f"Bearer {token}"}
+def _auth_headers(_client: TestClient) -> dict:
+    return {}
 
 
 def test_health_check(client: TestClient):
@@ -45,34 +39,17 @@ def test_health_check(client: TestClient):
     assert data["database"] == "connected"
 
 
-def test_auth_required_for_protected_routes(client: TestClient):
-    resp = client.get("/api/v1/dashboard/overview")
-    assert resp.status_code == 401
+def test_public_access_without_auth(client: TestClient):
+    overview = client.get("/api/v1/dashboard/overview")
+    assert overview.status_code == 200
+    audit = client.get("/api/v1/settings/audit-logs")
+    assert audit.status_code == 200
 
 
-def test_register_and_me(client: TestClient):
-    import uuid
-    uname = f"qa_analyst_{uuid.uuid4().hex[:6]}"
-    reg = client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": f"{uname}@cybersentinel.org",
-            "username": uname,
-            "password": "StrongPassword!123",
-        },
-    )
-    assert reg.status_code == 201
-    token = reg.json()["access_token"]
-
-    me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
-    assert me.status_code == 200
-    assert me.json()["username"] == uname
-
-    # Verify RBAC: non-admin 'analyst' cannot access admin-only audit-logs or host test runner
-    audit_denied = client.get("/api/v1/settings/audit-logs", headers={"Authorization": f"Bearer {token}"})
-    assert audit_denied.status_code == 403
-    run_denied = client.post("/api/v1/testing/run", headers={"Authorization": f"Bearer {token}"})
-    assert run_denied.status_code == 403
+def test_auth_routes_removed(client: TestClient):
+    assert client.post("/api/v1/auth/login", json={"username": "x", "password": "y"}).status_code == 404
+    assert client.post("/api/v1/auth/register", json={}).status_code == 404
+    assert client.get("/api/v1/auth/me").status_code == 404
 
 
 def test_phishing_analysis(client: TestClient):

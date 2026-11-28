@@ -12,7 +12,6 @@ import {
   FolderKanban,
   Globe,
   Link2,
-  LogOut,
   MailWarning,
   Menu,
   Network,
@@ -25,7 +24,6 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
 import { CyberGridBackground } from '../reactbits/CyberGridBackground';
 
 const NAV_GROUPS = [
@@ -68,7 +66,6 @@ const NAV_GROUPS = [
 ];
 
 export function SidebarLayout() {
-  const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navContent = (
@@ -120,20 +117,13 @@ export function SidebarLayout() {
       </div>
 
       <div className="mt-4 border-t border-slate-800/80 pt-3">
-        <div className="mb-2.5 flex items-center justify-between rounded-lg border border-slate-800 bg-[#0D1424]/90 px-3 py-2">
+        <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0D1424]/90 px-3 py-2">
           <div>
-            <div className="text-xs font-medium text-slate-200">{user?.username}</div>
-            <div className="font-mono text-[10px] uppercase text-[#00D4FF]">{user?.role}</div>
+            <div className="text-xs font-medium text-slate-200">Public SOC Access</div>
+            <div className="font-mono text-[10px] uppercase text-[#00D4FF]">Open Command Mode</div>
           </div>
           <span className="h-2 w-2 rounded-full bg-[#22C55E] shadow-[0_0_8px_#22C55E]" />
         </div>
-        <button
-          onClick={logout}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-800 bg-[#0D1424] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-[#EF4444]/40 hover:text-[#EF4444]"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Sign Out
-        </button>
       </div>
     </div>
   );

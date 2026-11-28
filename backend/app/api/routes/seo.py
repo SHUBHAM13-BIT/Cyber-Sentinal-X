@@ -16,8 +16,6 @@ def robots_txt():
         "User-agent: *\n"
         "Allow: /api/health\n"
         "Allow: /api/v1/\n"
-        "Disallow: /api/v1/auth/\n"
-        "Disallow: /api/v1/settings/\n"
         f"Sitemap: {SITE_URL}/sitemap.xml\n"
     )
     return PlainTextResponse(content, media_type="text/plain")

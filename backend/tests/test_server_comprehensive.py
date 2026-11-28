@@ -33,12 +33,7 @@ def client():
 
 @pytest.fixture(scope="module")
 def auth_headers(client: TestClient) -> dict:
-    resp = client.post(
-        "/api/v1/auth/login",
-        json={"username": "analyst", "password": "SentinelX!2026"},
-    )
-    assert resp.status_code == 200
-    return {"Authorization": f"Bearer {resp.json()['access_token']}"}
+    return {}
 
 
 # --- 1. Configuration & Database Portability (4 tests) ---
@@ -68,7 +63,7 @@ def test_rate_limit_headers_present(client: TestClient, auth_headers: dict):
     assert "X-RateLimit-Remaining" in r.headers
 
 
-# --- 2. Authentication, RBAC & Input Validation (10 tests) ---
+# --- 2. Public Access & Auth Removal Verification ---
 @pytest.mark.parametrize(
     "endpoint",
     [
@@ -82,35 +77,22 @@ def test_rate_limit_headers_present(client: TestClient, auth_headers: dict):
         "/api/v1/vulnerabilities/search",
     ],
 )
-def test_protected_get_endpoints_require_auth(client: TestClient, endpoint: str):
+def test_public_get_endpoints_accessible_without_auth(client: TestClient, endpoint: str):
     r = client.get(endpoint)
-    assert r.status_code == 401
+    assert r.status_code == 200
 
 
-def test_invalid_jwt_rejected(client: TestClient):
-    r = client.get("/api/v1/auth/me", headers={"Authorization": "Bearer invalid.jwt.token"})
-    assert r.status_code == 401
-
-
-def test_invalid_login_password_rejected(client: TestClient):
-    r = client.post("/api/v1/auth/login", json={"username": "analyst", "password": "WrongPassword!"})
-    assert r.status_code == 401
-
-
-def test_duplicate_registration_conflict(client: TestClient):
-    r = client.post(
-        "/api/v1/auth/register",
-        json={"email": "dup@cybersentinel.org", "username": "analyst", "password": "StrongPassword!123"},
-    )
-    assert r.status_code == 409
-
-
-def test_short_password_rejected(client: TestClient):
-    r = client.post(
-        "/api/v1/auth/register",
-        json={"email": "short@cybersentinel.org", "username": "shortpw", "password": "123"},
-    )
-    assert r.status_code == 422
+@pytest.mark.parametrize(
+    "method,endpoint",
+    [
+        ("POST", "/api/v1/auth/login"),
+        ("POST", "/api/v1/auth/register"),
+        ("GET", "/api/v1/auth/me"),
+    ],
+)
+def test_auth_endpoints_removed(client: TestClient, method: str, endpoint: str):
+    r = client.request(method, endpoint, json={})
+    assert r.status_code == 404
 
 
 # --- 3. Phishing & Email Analysis Module (6 tests) ---
@@ -355,30 +337,29 @@ def test_settings_never_leaks_secrets(client: TestClient, auth_headers: dict):
     assert "GEMINI_API_KEY" not in text
 
 
-def test_first_registered_user_bootstraps_admin_and_second_is_analyst(tmp_path: Path):
+def test_public_operator_preserves_existing_users(tmp_path: Path):
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
-    from starlette.requests import Request
-    from app.api.routes.auth import register
     from app.core.database import Base
-    from app.schemas.schemas import UserRegister
+    from app.core.security import get_current_user, _hash_unusable_password
+    from app.models.models import User
 
-    isolated_engine = create_engine(f"sqlite:///{tmp_path / 'isolated_auth.db'}")
+    isolated_engine = create_engine(f"sqlite:///{tmp_path / 'isolated_public.db'}")
     Base.metadata.create_all(bind=isolated_engine)
     IsolatedSession = sessionmaker(bind=isolated_engine)
 
-    req = Request({"type": "http", "client": ("127.0.0.1", 12345), "headers": []})
     with IsolatedSession() as db:
-        first = register(
-            UserRegister(email="owner@cybersentinel.org", username="prod_owner", password="StrongPassword!123"),
-            req,
-            db,
+        existing = User(
+            email="existing@cybersentinel.org",
+            username="existing_admin",
+            hashed_password=_hash_unusable_password(),
+            role="admin",
+            is_active=True,
         )
-        second = register(
-            UserRegister(email="analyst2@cybersentinel.org", username="prod_analyst", password="StrongPassword!123"),
-            req,
-            db,
-        )
-        assert first.user.role == "admin"
-        assert second.user.role == "analyst"
+        db.add(existing)
+        db.commit()
+
+        resolved = get_current_user(db)
+        assert resolved.username == "existing_admin"
+        assert db.query(User).count() == 1
     isolated_engine.dispose()

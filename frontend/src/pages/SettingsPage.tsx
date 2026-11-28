@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Settings as SettingsIcon } from 'lucide-react';
 import { api } from '../services/api';
-import { useAuth } from '../context/AuthContext';
 import { DecryptedText } from '../components/reactbits/DecryptedText';
 import { GlassPanel } from '../components/ui/GlassPanel';
 import { ErrorState, LoadingState } from '../components/ui/StateDisplay';
@@ -27,7 +26,6 @@ interface AuditEntry {
 }
 
 export function SettingsPage() {
-  const { user } = useAuth();
   const [status, setStatus] = useState<IntegrationStatus | null>(null);
   const [logs, setLogs] = useState<AuditEntry[]>([]);
   const [auditNotice, setAuditNotice] = useState('');
@@ -41,19 +39,14 @@ export function SettingsPage() {
     try {
       const s = await api.get<IntegrationStatus>('/settings/status');
       setStatus(s);
-      if (user?.role === 'admin') {
-        try {
-          const l = await api.get<AuditEntry[]>('/settings/audit-logs?limit=25');
-          setLogs(l);
-        } catch (auditErr) {
-          setLogs([]);
-          setAuditNotice(
-            auditErr instanceof Error ? auditErr.message : 'Unable to load security audit logs'
-          );
-        }
-      } else {
+      try {
+        const l = await api.get<AuditEntry[]>('/settings/audit-logs?limit=25');
+        setLogs(l);
+      } catch (auditErr) {
         setLogs([]);
-        setAuditNotice('Administrator privileges required to view full audit logs.');
+        setAuditNotice(
+          auditErr instanceof Error ? auditErr.message : 'Unable to load security audit logs'
+        );
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load platform settings');
@@ -64,7 +57,7 @@ export function SettingsPage() {
 
   useEffect(() => {
     load();
-  }, [user?.role]);
+  }, []);
 
   return (
     <div className="space-y-6">
