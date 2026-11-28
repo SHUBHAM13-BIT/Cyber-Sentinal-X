@@ -154,6 +154,8 @@ export interface HeroProps {
   subtitle?: React.ReactNode;
   ctaLabel?: string;
   onCtaClick?: () => void;
+  compact?: boolean;
+  showPreview?: boolean;
 }
 
 // Hero Component
@@ -176,11 +178,15 @@ export const Hero = React.memo(
     ),
     ctaLabel = "Get started",
     onCtaClick,
+    compact = false,
+    showPreview = true,
   }: HeroProps) => {
     return (
       <section
         id="top"
-        className="saas-template-hero relative flex flex-col items-center justify-start px-6 pt-32 pb-16 md:pt-36 md:pb-20"
+        className={`saas-template-hero relative flex flex-col items-center justify-start px-6 ${
+          compact ? "pt-6 pb-8 md:pt-8 md:pb-10" : "pt-32 pb-16 md:pt-36 md:pb-20"
+        }`}
         style={{
           animation: "fadeIn 0.6s ease-out",
         }}
@@ -250,7 +256,7 @@ export const Hero = React.memo(
           {subtitle}
         </p>
 
-        <div className="flex items-center gap-4 relative z-10 mb-16">
+        <div className={`flex items-center gap-4 relative z-10 ${showPreview ? "mb-16" : "mb-2"}`}>
           <Button
             type="button"
             variant="gradient"
@@ -264,35 +270,37 @@ export const Hero = React.memo(
           </Button>
         </div>
 
-        <div id="platform" className="w-full max-w-5xl relative pb-12">
-          <div
-            className="absolute left-1/2 w-[90%] pointer-events-none z-0"
-            style={{
-              top: "-23%",
-              transform: "translateX(-50%)",
-            }}
-            aria-hidden="true"
-          >
-            <img
-              src="https://cdn.21st.dev/assets/mirror/ab/abe6d8090cc14780b846eee062024e4e03274c99d38188554239cd312a7180fa.png"
-              alt=""
-              className="w-full h-auto"
-              loading="eager"
-            />
-          </div>
-
-          <div className="relative z-10 rounded-xl border border-gray-800/80 overflow-hidden shadow-2xl">
-            <img
-              src="https://cdn.21st.dev/assets/mirror/a9/a9c7043f8f41ca34d70f771cba29b4ba6d11ef8f5f51c90d21f220fea109d6af.png"
-              alt="Cyber Sentinel X command center preview showing threat intelligence and analytics"
-              className="w-full h-auto"
-              loading="eager"
-              onError={(e) => {
-                e.currentTarget.src = "/og-image.svg";
+        {showPreview && (
+          <div id="platform" className="w-full max-w-5xl relative pb-12">
+            <div
+              className="absolute left-1/2 w-[90%] pointer-events-none z-0"
+              style={{
+                top: "-23%",
+                transform: "translateX(-50%)",
               }}
-            />
+              aria-hidden="true"
+            >
+              <img
+                src="https://cdn.21st.dev/assets/mirror/ab/abe6d8090cc14780b846eee062024e4e03274c99d38188554239cd312a7180fa.png"
+                alt=""
+                className="w-full h-auto"
+                loading="eager"
+              />
+            </div>
+
+            <div className="relative z-10 rounded-xl border border-gray-800/80 overflow-hidden shadow-2xl">
+              <img
+                src="https://cdn.21st.dev/assets/mirror/a9/a9c7043f8f41ca34d70f771cba29b4ba6d11ef8f5f51c90d21f220fea109d6af.png"
+                alt="Cyber Sentinel X command center preview showing threat intelligence and analytics"
+                className="w-full h-auto"
+                loading="eager"
+                onError={(e) => {
+                  e.currentTarget.src = "/og-image.svg";
+                }}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </section>
     );
   }

@@ -23,6 +23,7 @@ import { api } from '../services/api';
 import type { DashboardOverview } from '../types';
 import { DecryptedText } from '../components/reactbits/DecryptedText';
 import { GlassPanel } from '../components/ui/GlassPanel';
+import { Hero } from '@/components/ui/saa-s-template';
 import { SeverityBadge } from '../components/ui/SeverityBadge';
 import { ErrorState, LoadingState } from '../components/ui/StateDisplay';
 
@@ -76,11 +77,35 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl border border-slate-800/80 bg-[#070B14]/70">
+        <Hero
+          compact
+          showPreview={false}
+          badgeText="Public SOC Command Center"
+          badgeLinkText="Jump to 3D Telemetry"
+          badgeHref="#telemetry"
+          title={
+            <>
+              Defend smarter with <br />
+              3D cyber intelligence
+            </>
+          }
+          subtitle={
+            <>
+              Centralized threat posture, interactive global telemetry, MITRE ATT&amp;CK mapping,
+              and live AI-assisted SOC operations—open for immediate exploration.
+            </>
+          }
+          ctaLabel={loading ? 'Syncing Telemetry...' : 'Sync Live Telemetry'}
+          onCtaClick={load}
+        />
+      </div>
+
+      <div id="telemetry" className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
             <DecryptedText text="3D CYBER INTELLIGENCE COMMAND CENTER" />
-          </h1>
+          </h2>
           <p className="mt-1 text-sm text-slate-400">
             Centralized threat posture, interactive global telemetry, and live SOC operations.
           </p>
