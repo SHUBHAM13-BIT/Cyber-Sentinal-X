@@ -9,10 +9,15 @@ const IS_DEV = import.meta.env.DEV;
 
 export function LoginPage() {
   const { login, register } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [username, setUsername] = useState(IS_DEV ? 'analyst' : '');
+  const initialMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('mode') === 'register'
+      ? 'register'
+      : 'login';
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+  const [username, setUsername] = useState(IS_DEV && initialMode === 'login' ? 'analyst' : '');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState(IS_DEV ? 'SentinelX!2026' : '');
+  const [password, setPassword] = useState(IS_DEV && initialMode === 'login' ? 'SentinelX!2026' : '');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
