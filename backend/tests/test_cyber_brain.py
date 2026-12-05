@@ -90,3 +90,12 @@ def test_model_lab_and_continuous_improvements(client: TestClient, auth_headers:
     imp = client.get("/api/v1/brain/improvements", headers=auth_headers)
     assert imp.status_code == 200
     assert imp.json()["total_entries"] >= 5
+
+
+def test_internal_agent_orchestration_api_preserved(client: TestClient, auth_headers: dict):
+    r = client.get("/api/v1/agents/operations", headers=auth_headers)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["summary"]["total_registered_agents"] >= 10
+    assert len(body["agents"]) >= 10
+    assert len(body["tasks"]) >= 10

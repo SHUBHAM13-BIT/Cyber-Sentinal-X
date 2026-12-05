@@ -35,6 +35,7 @@ describe('Cyber Sentinel X Public UI', () => {
     expect(screen.getAllByText(/CYBER SENTINEL X/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Public SOC Access/i)).toBeInTheDocument();
     expect(screen.queryByText(/Agent Operations/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Agent Operations/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Sign Out/i })).not.toBeInTheDocument();
   });
 
