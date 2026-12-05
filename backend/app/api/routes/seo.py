@@ -25,6 +25,7 @@ def robots_txt():
 def sitemap_xml():
     urls = [
         ("/", "1.0", "weekly"),
+        ("/dashboard", "0.9", "daily"),
         ("/threat-intel", "0.9", "daily"),
         ("/threat-map", "0.9", "daily"),
         ("/phishing", "0.8", "weekly"),

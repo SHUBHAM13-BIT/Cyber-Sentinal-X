@@ -39,7 +39,7 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
     const height = container.clientHeight || 320;
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setClearColor(0x070b14, 1);
+    renderer.setClearColor(0x0a0a0c, 1);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -54,7 +54,7 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
     controls.maxDistance = 8.5;
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-    const light = new THREE.PointLight(0x00d4ff, 1.5, 25);
+    const light = new THREE.PointLight(0xe08a4a, 1.6, 25);
     light.position.set(5, 5, 5);
     scene.add(light);
 
@@ -64,8 +64,8 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
 
     // Segmentation rings
     [
-      { r1: 1.93, r2: 1.96, color: 0x00d4ff, op: 0.22 },
-      { r1: 2.53, r2: 2.56, color: 0xef4444, op: 0.18 },
+      { r1: 1.93, r2: 1.96, color: 0xc96a3a, op: 0.25 },
+      { r1: 2.53, r2: 2.56, color: 0xef4444, op: 0.2 },
     ].forEach((ring) => {
       const rGeo = new THREE.RingGeometry(ring.r1, ring.r2, 64);
       const rMat = new THREE.MeshBasicMaterial({ color: ring.color, side: THREE.DoubleSide, transparent: true, opacity: ring.op });
@@ -79,7 +79,7 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
     const coreNode = nodes.find((n) => n.role === 'core');
     if (coreNode) {
       const cGeo = new THREE.OctahedronGeometry(0.42, 1);
-      const cMat = new THREE.MeshStandardMaterial({ color: 0x00d4ff, emissive: 0x4263eb, emissiveIntensity: 0.65 });
+      const cMat = new THREE.MeshStandardMaterial({ color: 0xe08a4a, emissive: 0xc96a3a, emissiveIntensity: 0.65 });
       const cMesh = new THREE.Mesh(cGeo, cMat);
       cMesh.userData = { nodeId: coreNode.id };
       group.add(cMesh);
@@ -94,7 +94,7 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
       const radius = node.role === 'risk' ? 2.55 : 1.95;
       const elevation = (idx % 2 === 0 ? 1 : -1) * 0.55;
       const pos = new THREE.Vector3(Math.cos(angle) * radius, elevation, Math.sin(angle) * radius);
-      const color = node.role === 'risk' ? 0xef4444 : 0x00d4ff;
+      const color = node.role === 'risk' ? 0xef4444 : 0xf0a36b;
 
       const lGeo = new THREE.BufferGeometry().setFromPoints([origin, pos]);
       const lMat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.65 });
@@ -161,7 +161,7 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
 
   if (webglFailed) {
     return (
-      <div className="flex h-[320px] items-center justify-center rounded-xl border border-[#00D4FF]/20 bg-[#070B14] p-6 text-xs text-slate-400">
+      <div className="flex h-[320px] items-center justify-center rounded-xl border border-white/[0.08] bg-[#111113] p-6 text-xs text-[#A6A19D]">
         WebGL context unavailable — network topology table remains active.
       </div>
     );
@@ -169,7 +169,7 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
 
   return (
     <WebGLErrorBoundary title="3D Network Topology">
-      <div className="relative h-[320px] w-full overflow-hidden rounded-xl border border-[#00D4FF]/20 bg-[#070B14]">
+      <div className="relative h-[320px] w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0A0A0C]">
         <div className="pointer-events-none absolute left-4 top-3 z-10 flex items-center gap-2">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#22C55E]" />
           <span className="font-mono text-xs uppercase tracking-wider text-[#22C55E]">
@@ -185,8 +185,8 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
               onClick={() => setSelectedId(n.id)}
               className={`rounded-md border px-2 py-1 font-mono text-[10px] transition ${
                 active?.id === n.id
-                  ? 'border-[#00D4FF] bg-[#00D4FF]/20 text-white'
-                  : 'border-slate-800 bg-[#0D1424]/85 text-slate-400 hover:text-slate-200'
+                  ? 'border-[#C96A3A] bg-[#C96A3A]/20 text-[#F5F2EF]'
+                  : 'border-white/[0.08] bg-[#111113]/90 text-[#A6A19D] hover:text-[#F5F2EF]'
               }`}
             >
               {n.label}
@@ -195,7 +195,7 @@ export function NetworkTopology3D({ nodes }: { nodes: TopologyNode[] }) {
         </div>
 
         {active && (
-          <div className="absolute right-4 top-12 z-10 w-56 rounded-xl border border-[#00D4FF]/25 bg-[#0D1424]/90 p-3 backdrop-blur-md">
+          <div className="absolute right-4 top-12 z-10 w-56 rounded-xl border border-white/[0.08] bg-[#151517]/95 p-3 backdrop-blur-md">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10px] uppercase text-slate-400">Node Inspector</span>
               <SeverityBadge

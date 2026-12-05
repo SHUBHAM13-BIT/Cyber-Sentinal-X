@@ -53,11 +53,11 @@ export const Navigation = React.memo(
     const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
     return (
-      <header className="fixed top-0 w-full z-50 border-b border-gray-800/50 bg-[#070B14]/85 backdrop-blur-md">
+      <header className="fixed top-0 w-full z-50 border-b border-gray-800/50 bg-[#0A0A0C]/85 backdrop-blur-md">
         <nav className="max-w-7xl mx-auto px-6 py-4" aria-label="Primary Navigation">
           <div className="flex items-center justify-between">
             <a href="#top" className="flex items-center gap-2.5 text-lg font-semibold text-white">
-              <ShieldCheck className="h-5 w-5 text-[#00D4FF]" />
+              <ShieldCheck className="h-5 w-5 text-[#E08A4A]" />
               <span>{brandName}</span>
             </a>
 
@@ -100,7 +100,7 @@ export const Navigation = React.memo(
         </nav>
 
         {mobileMenuOpen && (
-          <div className="md:hidden bg-[#070B14]/95 backdrop-blur-md border-t border-gray-800/50 animate-[slideDown_0.3s_ease-out]">
+          <div className="md:hidden bg-[#0A0A0C]/95 backdrop-blur-md border-t border-gray-800/50 animate-[slideDown_0.3s_ease-out]">
             <div className="px-6 py-4 flex flex-col gap-4">
               <a
                 href="#capabilities"
@@ -228,7 +228,7 @@ export const Hero = React.memo(
           <a
             href={badgeHref}
             className="flex items-center gap-1 text-xs hover:text-white transition-all active:scale-95 whitespace-nowrap"
-            style={{ color: "#00D4FF" }}
+            style={{ color: "#E08A4A" }}
             aria-label={badgeLinkText}
           >
             {badgeLinkText}
@@ -321,7 +321,7 @@ export default function Component({
   children,
 }: ComponentProps = {}) {
   return (
-    <main className="saas-template-root min-h-screen bg-[#070B14] text-white">
+    <main className="saas-template-root min-h-screen bg-[#0A0A0C] text-white">
       <Navigation onAction={onAction} />
       <Hero onCtaClick={onAction} {...heroProps} />
       {children}

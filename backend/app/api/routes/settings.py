@@ -38,6 +38,18 @@ def get_integration_status(_current_user: User = Depends(get_current_user)):
     }
 
 
+def _mask_ip(ip_val: str) -> str:
+    """Mask client IP addresses in public audit log output."""
+    if not ip_val:
+        return ""
+    if "." in ip_val:
+        parts = ip_val.split(".")
+        return ".".join(parts[:2] + ["xxx", "xxx"]) if len(parts) == 4 else "redacted"
+    if ":" in ip_val:
+        return ip_val.split(":")[0] + ":xxxx::"
+    return "redacted"
+
+
 @router.get("/audit-logs")
 def list_audit_logs(
     limit: int = Query(default=50, ge=1, le=200),
@@ -59,7 +71,7 @@ def list_audit_logs(
             "resource_type": log.resource_type,
             "resource_id": log.resource_id,
             "details": log.details,
-            "ip_address": log.ip_address,
+            "ip_address": _mask_ip(log.ip_address),
             "created_at": log.created_at.isoformat() if log.created_at else None,
         }
         for log in logs

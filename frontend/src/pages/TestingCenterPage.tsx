@@ -188,7 +188,7 @@ export function TestingCenterPage() {
           <button
             onClick={handleRunSuites}
             disabled={running}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#00D4FF] px-4 py-2 text-xs font-semibold text-[#070B14] hover:bg-[#38BDF8] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#E08A4A] px-4 py-2 text-xs font-semibold text-[#0A0A0C] hover:bg-[#F0A36B] disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5" />
             {running ? 'Executing Real Suites...' : 'Run All Automated Tests'}
@@ -196,14 +196,14 @@ export function TestingCenterPage() {
           <button
             onClick={handleRun1000Eval}
             disabled={evaluatingCases}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#4263EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3B5BDB] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#C96A3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3B5BDB] disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5" />
             {evaluatingCases ? 'Evaluating 1,050+ Cases...' : 'Run 1,050-Case Evaluation'}
           </button>
           <button
             onClick={handleExportEvidence}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#0D1424] px-4 py-2 text-xs font-medium text-slate-200 hover:border-[#00D4FF]/50"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#111113] px-4 py-2 text-xs font-medium text-slate-200 hover:border-[#E08A4A]/50"
           >
             <Download className="h-3.5 w-3.5" />
             Export Evidence
@@ -275,7 +275,7 @@ export function TestingCenterPage() {
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0D1424',
+                    backgroundColor: '#111113',
                     border: '1px solid rgba(0,212,255,0.25)',
                     borderRadius: '8px',
                   }}
@@ -290,7 +290,7 @@ export function TestingCenterPage() {
 
         <GlassPanel className="p-5 lg:col-span-2">
           <div className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-white">
-            <ShieldCheck className="h-4 w-4 text-[#00D4FF]" />
+            <ShieldCheck className="h-4 w-4 text-[#E08A4A]" />
             Module-Wise Verification Matrix (Real Execution Counts)
           </div>
           <div className="overflow-x-auto max-h-64">
@@ -337,7 +337,7 @@ export function TestingCenterPage() {
         </h2>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {data.categories.map((cat) => (
-            <div key={cat.name} className="rounded-lg border border-slate-800 bg-[#070B14] p-2.5 text-xs">
+            <div key={cat.name} className="rounded-lg border border-slate-800 bg-[#0A0A0C] p-2.5 text-xs">
               <div className="truncate font-medium text-slate-200" title={cat.name}>
                 {cat.name}
               </div>
@@ -355,14 +355,14 @@ export function TestingCenterPage() {
       <GlassPanel className="p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-display text-base font-semibold text-white">
-            <Activity className="h-4 w-4 text-[#00D4FF]" />
+            <Activity className="h-4 w-4 text-[#E08A4A]" />
             Individual Test Execution Records ({filteredResults.length})
           </div>
           <div className="flex flex-wrap gap-2">
             <select
               value={moduleFilter}
               onChange={(e) => setModuleFilter(e.target.value)}
-              className="rounded-lg border border-slate-800 bg-[#070B14] px-2.5 py-1 text-xs text-slate-300"
+              className="rounded-lg border border-slate-800 bg-[#0A0A0C] px-2.5 py-1 text-xs text-slate-300"
             >
               <option value="">All Modules</option>
               {data.modules.map((m) => (
@@ -374,7 +374,7 @@ export function TestingCenterPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-slate-800 bg-[#070B14] px-2.5 py-1 text-xs text-slate-300"
+              className="rounded-lg border border-slate-800 bg-[#0A0A0C] px-2.5 py-1 text-xs text-slate-300"
             >
               <option value="">All Statuses</option>
               <option value="PASSED">PASSED</option>
@@ -402,7 +402,7 @@ export function TestingCenterPage() {
                   onClick={() => setSelectedTest(res)}
                   className="cursor-pointer hover:bg-slate-900/60"
                 >
-                  <td className="py-2 pr-3 text-[#00D4FF]">{res.test_id}</td>
+                  <td className="py-2 pr-3 text-[#E08A4A]">{res.test_id}</td>
                   <td className="max-w-[280px] truncate py-2 pr-3 text-slate-200">
                     {res.test_name}
                   </td>
@@ -433,9 +433,9 @@ export function TestingCenterPage() {
         </div>
 
         {selectedTest && (
-          <div className="rounded-lg border border-[#00D4FF]/30 bg-[#070B14] p-4 text-xs space-y-1.5">
+          <div className="rounded-lg border border-[#E08A4A]/30 bg-[#0A0A0C] p-4 text-xs space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[#00D4FF]">
+              <span className="font-mono text-[#E08A4A]">
                 {selectedTest.test_id} • {selectedTest.test_name}
               </span>
               <button
@@ -471,7 +471,7 @@ export function TestingCenterPage() {
             </p>
           </div>
           {evalRun && (
-            <span className="font-mono text-xs text-[#00D4FF]">
+            <span className="font-mono text-xs text-[#E08A4A]">
               {evalRun.run_uid} • {evalRun.model_version}
             </span>
           )}
@@ -484,35 +484,35 @@ export function TestingCenterPage() {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-6 font-mono text-xs">
-              <div className="rounded bg-[#070B14] p-3">
+              <div className="rounded bg-[#0A0A0C] p-3">
                 <div className="text-slate-400">Tested Cases</div>
                 <div className="mt-1 text-lg font-bold text-white">{evalRun.total_evaluated}</div>
               </div>
-              <div className="rounded bg-[#070B14] p-3">
+              <div className="rounded bg-[#0A0A0C] p-3">
                 <div className="text-slate-400">Correct</div>
                 <div className="mt-1 text-lg font-bold text-[#22C55E]">{evalRun.correct_predictions}</div>
               </div>
-              <div className="rounded bg-[#070B14] p-3">
+              <div className="rounded bg-[#0A0A0C] p-3">
                 <div className="text-slate-400">Incorrect / Failed</div>
                 <div className="mt-1 text-lg font-bold text-[#EF4444]">
                   {evalRun.incorrect_predictions} / {evalRun.failed_executions}
                 </div>
               </div>
-              <div className="rounded bg-[#070B14] p-3">
+              <div className="rounded bg-[#0A0A0C] p-3">
                 <div className="text-slate-400">Accuracy / F1</div>
-                <div className="mt-1 text-lg font-bold text-[#00D4FF]">
+                <div className="mt-1 text-lg font-bold text-[#E08A4A]">
                   {(evalRun.accuracy * 100).toFixed(1)}% / {(evalRun.f1_score * 100).toFixed(1)}%
                 </div>
               </div>
-              <div className="rounded bg-[#070B14] p-3">
+              <div className="rounded bg-[#0A0A0C] p-3">
                 <div className="text-slate-400">Prec / Recall</div>
                 <div className="mt-1 text-sm font-bold text-white">
                   {(evalRun.precision * 100).toFixed(1)}% / {(evalRun.recall * 100).toFixed(1)}%
                 </div>
               </div>
-              <div className="rounded bg-[#070B14] p-3">
+              <div className="rounded bg-[#0A0A0C] p-3">
                 <div className="text-slate-400">RAG Hit Rate</div>
-                <div className="mt-1 text-lg font-bold text-[#8B5CF6]">
+                <div className="mt-1 text-lg font-bold text-[#C96A3A]">
                   {(evalRun.rag_hit_rate * 100).toFixed(1)}%
                 </div>
               </div>
@@ -533,7 +533,7 @@ export function TestingCenterPage() {
                 <tbody className="divide-y divide-slate-800/60 font-mono">
                   {evalResults.map((er) => (
                     <tr key={er.case_id}>
-                      <td className="py-1.5 pr-3 text-[#00D4FF]">{er.case_id}</td>
+                      <td className="py-1.5 pr-3 text-[#E08A4A]">{er.case_id}</td>
                       <td className="py-1.5 pr-3 text-slate-300">{er.category}</td>
                       <td className="py-1.5 pr-3 text-slate-400">{er.expected_label}</td>
                       <td className="py-1.5 pr-3 text-slate-200">{er.predicted_label}</td>

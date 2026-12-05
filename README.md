@@ -47,4 +47,4 @@ npm install
 npm run dev
 ```
 
-Default local development login: `analyst` / `SentinelX!2026` (change or register new analysts in production).
+Open the local development URL (`http://localhost:5173`) — public SOC access is enabled immediately with no hardcoded demo credentials. Set `ADMIN_API_KEY` in `.env` if you want to guard sensitive training/testing endpoints via the `X-Admin-Key` header in production.

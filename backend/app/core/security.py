@@ -1,10 +1,12 @@
-"""Public operator resolution (authentication & login gates removed)."""
+"""Public operator resolution with optional ADMIN_API_KEY guard for sensitive routes."""
 
+import hmac
 import secrets
-from fastapi import Depends
+import bcrypt
+from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-import bcrypt
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.models.models import User
 
@@ -16,9 +18,9 @@ def _hash_unusable_password() -> str:
 
 
 def get_current_user(db: Session = Depends(get_db)) -> User:
-    """Return an active public SOC operator without requiring authentication.
+    """Return an active public SOC operator without requiring login credentials.
 
-    Preserves existing User database records while allowing public access to all
+    Preserves existing User database records while allowing public access to
     platform routes and audit logs.
     """
     user = (
@@ -43,9 +45,20 @@ def get_current_user(db: Session = Depends(get_db)) -> User:
 
 
 def require_role(*_allowed_roles: str):
-    """Pass-through dependency for public access mode."""
+    """Enforce optional X-Admin-Key when ADMIN_API_KEY is configured in environment."""
 
-    def _public_operator(current_user: User = Depends(get_current_user)) -> User:
+    def _admin_or_public(
+        request: Request,
+        current_user: User = Depends(get_current_user),
+    ) -> User:
+        configured_key = get_settings().ADMIN_API_KEY
+        if configured_key:
+            provided = request.headers.get("X-Admin-Key", "")
+            if not hmac.compare_digest(provided.encode("utf-8"), configured_key.encode("utf-8")):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Valid X-Admin-Key header required for this operation.",
+                )
         return current_user
 
-    return _public_operator
+    return _admin_or_public

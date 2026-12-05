@@ -25,6 +25,12 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa*
+credentials.json
 
 # IDE & OS
 .vscode/

@@ -79,7 +79,7 @@ export function ReportsPage() {
           <button
             onClick={handleDownloadPdf}
             disabled={downloading}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#00D4FF] px-4 py-2 text-xs font-semibold text-[#070B14] hover:bg-[#38BDF8] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#E08A4A] px-4 py-2 text-xs font-semibold text-[#0A0A0C] hover:bg-[#F0A36B] disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             {downloading ? 'Generating PDF...' : 'Export PDF Report'}
@@ -87,7 +87,7 @@ export function ReportsPage() {
           <button
             onClick={handleDownloadJson}
             disabled={!summary}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#0D1424] px-4 py-2 text-xs font-medium text-slate-200 hover:border-[#00D4FF]/50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#111113] px-4 py-2 text-xs font-medium text-slate-200 hover:border-[#E08A4A]/50 disabled:opacity-50"
           >
             <FileText className="h-4 w-4" />
             Export JSON
@@ -116,7 +116,7 @@ export function ReportsPage() {
                 Object.entries(summary.scans_by_type).map(([k, v]) => (
                   <span
                     key={k}
-                    className="rounded-lg border border-slate-800 bg-[#070B14] px-3 py-1 font-mono text-xs text-[#00D4FF]"
+                    className="rounded-lg border border-slate-800 bg-[#0A0A0C] px-3 py-1 font-mono text-xs text-[#E08A4A]"
                   >
                     {k.toUpperCase()}: {v}
                   </span>

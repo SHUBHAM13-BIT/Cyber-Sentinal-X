@@ -17,7 +17,9 @@ class Settings(BaseSettings):
     APP_NAME: str = "Cyber Sentinel X"
     APP_ENV: str = "development"
     DEBUG: bool = False
+    ENABLE_DOCS: bool = True
     SECRET_KEY: str = "dev-only-insecure-secret-change-in-production-64chars"
+    ADMIN_API_KEY: str = ""
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"

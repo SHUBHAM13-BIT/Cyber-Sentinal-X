@@ -9,7 +9,7 @@ interface GlassPanelProps {
 }
 
 /**
- * Futuristic HUD GlassPanel with subtle corner accents and reduced-motion support.
+ * Minimalist dark elevated panel with subtle ember corner highlights.
  */
 export function GlassPanel({
   children,
@@ -28,10 +28,10 @@ export function GlassPanel({
         interactive ? 'hud-panel-hover' : ''
       } ${className}`}
     >
-      <span className="pointer-events-none absolute left-0 top-0 h-2.5 w-2.5 rounded-tl-xl border-l border-t border-[#00D4FF]/40" />
-      <span className="pointer-events-none absolute right-0 top-0 h-2.5 w-2.5 rounded-tr-xl border-r border-t border-[#00D4FF]/40" />
-      <span className="pointer-events-none absolute bottom-0 left-0 h-2.5 w-2.5 rounded-bl-xl border-b border-l border-[#00D4FF]/25" />
-      <span className="pointer-events-none absolute bottom-0 right-0 h-2.5 w-2.5 rounded-br-xl border-b border-r border-[#00D4FF]/25" />
+      <span className="pointer-events-none absolute left-0 top-0 h-2.5 w-2.5 rounded-tl-xl border-l border-t border-[#C96A3A]/35" />
+      <span className="pointer-events-none absolute right-0 top-0 h-2.5 w-2.5 rounded-tr-xl border-r border-t border-[#C96A3A]/35" />
+      <span className="pointer-events-none absolute bottom-0 left-0 h-2.5 w-2.5 rounded-bl-xl border-b border-l border-[#C96A3A]/20" />
+      <span className="pointer-events-none absolute bottom-0 right-0 h-2.5 w-2.5 rounded-br-xl border-b border-r border-[#C96A3A]/20" />
       {children}
     </motion.div>
   );

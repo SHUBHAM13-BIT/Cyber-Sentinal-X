@@ -48,7 +48,7 @@ export function ThreatHunterPage() {
         <button
           onClick={runHunt}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#00D4FF] px-4 py-2 text-xs font-semibold text-[#070B14] hover:bg-[#38BDF8] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#E08A4A] px-4 py-2 text-xs font-semibold text-[#0A0A0C] hover:bg-[#F0A36B] disabled:opacity-50"
         >
           <Play className="h-3.5 w-3.5" />
           {loading ? 'Hunting Telemetry...' : 'Launch Threat Hunt'}
@@ -69,19 +69,19 @@ export function ThreatHunterPage() {
               <GlassPanel key={h.scan_id} className="p-5 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 font-mono text-sm text-white">
-                    <Crosshair className="h-4 w-4 text-[#00D4FF]" />
+                    <Crosshair className="h-4 w-4 text-[#E08A4A]" />
                     Scan #{h.scan_id}: {h.target} (Risk {h.risk_score}/100)
                   </span>
                   <SeverityBadge value={h.severity} />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {h.mitre_mappings.map((m) => (
-                    <span key={m.technique_id} className="rounded bg-[#4263EB]/20 px-2 py-0.5 font-mono text-[10px] text-[#60A5FA]">
+                    <span key={m.technique_id} className="rounded bg-[#C96A3A]/20 px-2 py-0.5 font-mono text-[10px] text-[#60A5FA]">
                       {m.technique_id} {m.name}
                     </span>
                   ))}
                 </div>
-                <pre className="whitespace-pre-wrap rounded bg-[#070B14] p-3 text-xs text-slate-300">
+                <pre className="whitespace-pre-wrap rounded bg-[#0A0A0C] p-3 text-xs text-slate-300">
                   {h.hypothesis}
                 </pre>
               </GlassPanel>

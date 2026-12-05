@@ -136,8 +136,16 @@ async def analyze_network_target(
         result = await analyze_network(payload.target, payload.ports, payload.authorized)
     except PermissionError as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
-    except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Target could not be resolved or is restricted by security policy.",
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Network analysis failed for the requested target.",
+        )
 
     ai_res = await AIProviderRouter().analyze(
         prompt=f"Evaluate network port exposure for {result['target']}",

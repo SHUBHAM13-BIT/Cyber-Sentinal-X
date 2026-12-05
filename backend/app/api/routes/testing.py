@@ -1,5 +1,6 @@
 """Live Testing & System Health Center API routes."""
 
+import threading
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
@@ -12,6 +13,7 @@ from app.services.testing.dataset_tester import run_module_routed_dataset_testin
 from app.services.testing.runner import ALL_CATEGORIES, ALL_MODULES, run_real_test_suites
 
 router = APIRouter(prefix="/testing", tags=["Testing & System Health"])
+_TEST_RUN_LOCK = threading.Lock()
 
 
 @router.get("/dashboard")
@@ -186,7 +188,15 @@ def trigger_real_tests(
     current_user: User = Depends(require_role("admin")),
 ):
     """Trigger real pytest + vitest execution and persist all actual results."""
-    run = run_real_test_suites(db, triggered_by=current_user.username)
+    if not _TEST_RUN_LOCK.acquire(blocking=False):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A test suite execution is already in progress. Please retry shortly.",
+        )
+    try:
+        run = run_real_test_suites(db, triggered_by=current_user.username)
+    finally:
+        _TEST_RUN_LOCK.release()
     ip_addr = request.client.host if request.client else ""
     record_audit_event(
         db,

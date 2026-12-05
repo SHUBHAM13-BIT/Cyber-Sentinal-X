@@ -1,9 +1,10 @@
 """Scalable AI Training & Cybersecurity Knowledge Engine API routes."""
 
 import json
+import threading
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -25,6 +26,7 @@ from app.services.knowledge.pipeline import ingest_cases_batch
 from app.services.knowledge.rag_engine import build_and_index_embeddings, semantic_retrieve
 
 router = APIRouter(prefix="/knowledge", tags=["Knowledge & Training Engine"])
+_TRAIN_LOCK = threading.Lock()
 
 
 class RagSearchRequest(BaseModel):
@@ -225,7 +227,15 @@ def trigger_ml_training(
     current_user: User = Depends(require_role("admin")),
 ):
     """Train & evaluate specialized ML classifiers with promotion gate."""
-    res = train_and_evaluate_models(db)
+    if not _TRAIN_LOCK.acquire(blocking=False):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="ML model training is already in progress. Please retry shortly.",
+        )
+    try:
+        res = train_and_evaluate_models(db)
+    finally:
+        _TRAIN_LOCK.release()
     ip_addr = request.client.host if request.client else ""
     record_audit_event(
         db,
@@ -271,7 +281,7 @@ def run_full_case_evaluation(
 
 @router.get("/evaluations")
 def get_latest_case_evaluation(
-    limit: int = 50,
+    limit: int = Query(default=50, ge=1, le=200),
     category: Optional[str] = None,
     only_incorrect: bool = False,
     db: Session = Depends(get_db),

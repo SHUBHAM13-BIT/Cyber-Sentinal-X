@@ -84,19 +84,19 @@ export function IncidentsPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Incident title (e.g., Compromised Mail Relay)"
-            className="sm:col-span-2 rounded-lg border border-slate-800 bg-[#070B14] px-3 py-2 text-sm text-white outline-none focus:border-[#00D4FF]"
+            className="sm:col-span-2 rounded-lg border border-slate-800 bg-[#0A0A0C] px-3 py-2 text-sm text-white outline-none focus:border-[#E08A4A]"
           />
           <input
             type="text"
             value={affectedAsset}
             onChange={(e) => setAffectedAsset(e.target.value)}
             placeholder="Affected asset (e.g., mail-gw-01)"
-            className="rounded-lg border border-slate-800 bg-[#070B14] px-3 py-2 text-sm text-white outline-none focus:border-[#00D4FF]"
+            className="rounded-lg border border-slate-800 bg-[#0A0A0C] px-3 py-2 text-sm text-white outline-none focus:border-[#E08A4A]"
           />
           <select
             value={severity}
             onChange={(e) => setSeverity(e.target.value as Severity)}
-            className="rounded-lg border border-slate-800 bg-[#070B14] px-3 py-2 text-sm text-white outline-none"
+            className="rounded-lg border border-slate-800 bg-[#0A0A0C] px-3 py-2 text-sm text-white outline-none"
           >
             <option value="low">Low</option>
             <option value="medium">Medium</option>
@@ -105,7 +105,7 @@ export function IncidentsPage() {
           </select>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00D4FF] px-4 py-2 text-sm font-semibold text-[#070B14] hover:bg-[#38BDF8]"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#E08A4A] px-4 py-2 text-sm font-semibold text-[#0A0A0C] hover:bg-[#F0A36B]"
           >
             <Plus className="h-4 w-4" />
             Log Incident
@@ -113,7 +113,7 @@ export function IncidentsPage() {
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="rounded-lg border border-slate-800 bg-[#070B14] px-3 py-1.5 text-xs text-slate-300 outline-none"
+            className="rounded-lg border border-slate-800 bg-[#0A0A0C] px-3 py-1.5 text-xs text-slate-300 outline-none"
           >
             <option value="phishing">Category: Phishing</option>
             <option value="intrusion">Category: Intrusion</option>
@@ -155,7 +155,7 @@ export function IncidentsPage() {
                     onChange={(e) =>
                       handleStatusChange(inc.id, e.target.value as Incident['status'])
                     }
-                    className="rounded-lg border border-slate-700 bg-[#070B14] px-2.5 py-1 font-mono text-xs text-[#00D4FF]"
+                    className="rounded-lg border border-slate-700 bg-[#0A0A0C] px-2.5 py-1 font-mono text-xs text-[#E08A4A]"
                   >
                     <option value="open">OPEN</option>
                     <option value="in_progress">IN PROGRESS</option>

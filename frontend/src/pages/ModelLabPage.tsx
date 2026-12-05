@@ -51,7 +51,7 @@ export function ModelLabPage() {
         <div className="space-y-6">
           <GlassPanel className="p-5">
             <div className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-white">
-              <FlaskConical className="h-4 w-4 text-[#8B5CF6]" />
+              <FlaskConical className="h-4 w-4 text-[#C96A3A]" />
               Registered ML Models ({data.models.length})
             </div>
             <div className="overflow-x-auto">
@@ -69,7 +69,7 @@ export function ModelLabPage() {
                 <tbody className="divide-y divide-slate-800/60">
                   {data.models.map((m) => (
                     <tr key={m.version_tag}>
-                      <td className="py-2 pr-3 text-[#00D4FF]">{m.version_tag}</td>
+                      <td className="py-2 pr-3 text-[#E08A4A]">{m.version_tag}</td>
                       <td className="py-2 pr-3 text-white">{m.algorithm}</td>
                       <td className="py-2 pr-3 text-slate-200">{(m.accuracy * 100).toFixed(1)}%</td>
                       <td className="py-2 pr-3 text-[#22C55E]">{(m.f1_score * 100).toFixed(1)}%</td>
@@ -94,8 +94,8 @@ export function ModelLabPage() {
             </h2>
             <div className="space-y-2 font-mono text-xs">
               {data.evaluations.map((ev) => (
-                <div key={ev.run_uid} className="flex flex-wrap justify-between rounded border border-slate-800 bg-[#070B14] p-3">
-                  <span className="text-[#00D4FF]">{ev.run_uid} ({ev.dataset_version})</span>
+                <div key={ev.run_uid} className="flex flex-wrap justify-between rounded border border-slate-800 bg-[#0A0A0C] p-3">
+                  <span className="text-[#E08A4A]">{ev.run_uid} ({ev.dataset_version})</span>
                   <span className="text-slate-200">
                     {ev.correct}/{ev.total_evaluated} Correct • F1 {(ev.f1_score * 100).toFixed(1)}% • RAG {(ev.rag_hit_rate * 100).toFixed(1)}%
                   </span>

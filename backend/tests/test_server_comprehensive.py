@@ -363,3 +363,57 @@ def test_public_operator_preserves_existing_users(tmp_path: Path):
         assert resolved.username == "existing_admin"
         assert db.query(User).count() == 1
     isolated_engine.dispose()
+
+
+def test_security_headers_and_masked_audit_ips(client: TestClient):
+    r = client.get("/api/v1/settings/audit-logs?limit=5")
+    assert r.status_code == 200
+    assert r.headers.get("X-Content-Type-Options") == "nosniff"
+    assert r.headers.get("X-Frame-Options") == "DENY"
+    assert r.headers.get("Permissions-Policy")
+    for entry in r.json():
+        ip = entry.get("ip_address", "")
+        if "." in ip:
+            assert ip.endswith(".xxx")
+
+
+def test_ai_status_does_not_leak_ollama_url(client: TestClient):
+    r = client.get("/api/v1/ai/status")
+    assert r.status_code == 200
+    providers = r.json()["providers"]
+    assert isinstance(providers["ollama"], bool)
+
+
+def test_admin_api_key_guard_enforced_when_configured(client: TestClient, monkeypatch):
+    from app.core.config import get_settings
+
+    s = get_settings()
+    monkeypatch.setattr(s, "ADMIN_API_KEY", "super-secret-admin-key-32chars-minimum")
+    denied = client.get("/api/v1/settings/audit-logs")
+    assert denied.status_code == 403
+    allowed = client.get(
+        "/api/v1/settings/audit-logs",
+        headers={"X-Admin-Key": "super-secret-admin-key-32chars-minimum"},
+    )
+    assert allowed.status_code == 200
+
+
+def test_network_ssrf_cgnat_and_loopback_blocked():
+    import asyncio
+    import pytest
+    from app.services.scanners.network import analyze_network
+
+    with pytest.raises(ValueError):
+        asyncio.run(analyze_network("127.0.0.1", authorized=True))
+    with pytest.raises(ValueError):
+        asyncio.run(analyze_network("100.64.0.1", authorized=True))
+
+
+def test_url_scanner_blocks_cgnat_and_non_http_schemes():
+    import asyncio
+    import pytest
+    from app.services.scanners.url_scanner import _is_private_or_reserved, scan_url
+
+    assert _is_private_or_reserved("100.64.0.1") is True
+    with pytest.raises(ValueError):
+        asyncio.run(scan_url("http://100.64.0.1"))

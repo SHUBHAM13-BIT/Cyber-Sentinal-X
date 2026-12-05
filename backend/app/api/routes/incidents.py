@@ -1,7 +1,7 @@
 """Incident Management CRUD & containment routes."""
 
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -15,11 +15,12 @@ router = APIRouter(prefix="/incidents", tags=["Incidents"])
 
 @router.get("", response_model=List[IncidentOut])
 def list_incidents(
+    limit: int = Query(default=100, ge=1, le=200),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ):
-    """List all tracked security incidents."""
-    return db.query(Incident).order_by(Incident.updated_at.desc()).all()
+    """List tracked security incidents."""
+    return db.query(Incident).order_by(Incident.updated_at.desc()).limit(limit).all()
 
 
 @router.post("", response_model=IncidentOut, status_code=status.HTTP_201_CREATED)

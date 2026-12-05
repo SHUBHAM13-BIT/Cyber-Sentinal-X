@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import {
   Activity,
   AlertOctagon,
   Bot,
   Brain,
-  Cpu,
   Crosshair,
   FileText,
   FlaskConical,
   FolderKanban,
   Globe,
+  Home,
   Link2,
   MailWarning,
   Menu,
@@ -30,7 +30,8 @@ const NAV_GROUPS = [
   {
     label: 'Cyber Intelligence Brain',
     items: [
-      { to: '/', label: 'Command Center', icon: Activity },
+      { to: '/', label: 'Overview', icon: Home },
+      { to: '/dashboard', label: 'Command Center', icon: Activity },
       { to: '/brain', label: 'Cyber Intel Brain', icon: Brain },
       { to: '/threat-hunter', label: 'Threat Hunter', icon: Crosshair },
       { to: '/mitre-attack', label: 'MITRE ATT&CK', icon: Shield },
@@ -59,7 +60,6 @@ const NAV_GROUPS = [
       { to: '/incidents', label: 'Incident Management', icon: AlertOctagon },
       { to: '/reports', label: 'Reports', icon: FileText },
       { to: '/testing-center', label: 'Testing & Health', icon: ShieldCheck },
-      { to: '/agent-ops', label: 'Agent Operations', icon: Cpu },
       { to: '/settings', label: 'Settings', icon: Settings },
     ],
   },
@@ -71,38 +71,38 @@ export function SidebarLayout() {
   const navContent = (
     <div className="flex h-full flex-col justify-between p-4">
       <div className="overflow-y-auto pr-1">
-        <div className="mb-5 flex items-center gap-3 px-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 text-[#00D4FF] shadow-[0_0_24px_rgba(0,212,255,0.18)]">
-            <ShieldCheck className="h-6 w-6" />
+        <Link to="/" className="mb-5 flex items-center gap-3 px-2 group">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#C96A3A]/45 bg-[#C96A3A]/12 text-[#E08A4A] shadow-[0_0_24px_rgba(201,106,58,0.18)] transition group-hover:border-[#E08A4A]">
+            <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <div className="font-display text-sm font-bold tracking-wider text-white">
+            <div className="font-display text-sm font-bold tracking-wider text-[#F5F2EF]">
               CYBER SENTINEL X
             </div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-[#00D4FF]">
-              3D Intel Command
+            <div className="text-[10px] font-mono uppercase tracking-widest text-[#E08A4A]">
+              Unified SOC Intel
             </div>
           </div>
-        </div>
+        </Link>
 
         <div className="space-y-4">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
-              <div className="mb-1.5 px-3 font-mono text-[10px] uppercase tracking-widest text-slate-500">
+              <div className="mb-1.5 px-3 font-mono text-[10px] uppercase tracking-widest text-[#77716D]">
                 {group.label}
               </div>
-              <nav className="space-y-0.5">
+              <nav className="space-y-0.5" aria-label={group.label}>
                 {group.items.map(({ to, label, icon: Icon }) => (
                   <NavLink
                     key={to}
                     to={to}
-                    end={to === '/'}
+                    end={to === '/' || to === '/dashboard'}
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-all ${
                         isActive
-                          ? 'border border-[#00D4FF]/35 bg-[#00D4FF]/12 text-[#00D4FF] shadow-[0_0_20px_rgba(0,212,255,0.12)]'
-                          : 'border border-transparent text-slate-400 hover:bg-[#111C2E]/80 hover:text-slate-100'
+                          ? 'border border-[#C96A3A]/45 bg-[#C96A3A]/14 text-[#F0A36B] shadow-[0_0_20px_rgba(201,106,58,0.12)]'
+                          : 'border border-transparent text-[#A6A19D] hover:bg-[#1B1B1E] hover:text-[#F5F2EF]'
                       }`
                     }
                   >
@@ -116,30 +116,30 @@ export function SidebarLayout() {
         </div>
       </div>
 
-      <div className="mt-4 border-t border-slate-800/80 pt-3">
-        <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0D1424]/90 px-3 py-2">
+      <div className="mt-4 border-t border-white/[0.08] pt-3">
+        <div className="flex items-center justify-between rounded-lg border border-white/[0.08] bg-[#151517] px-3 py-2">
           <div>
-            <div className="text-xs font-medium text-slate-200">Public SOC Access</div>
-            <div className="font-mono text-[10px] uppercase text-[#00D4FF]">Open Command Mode</div>
+            <div className="text-xs font-medium text-[#F5F2EF]">Public SOC Access</div>
+            <div className="font-mono text-[10px] uppercase text-[#E08A4A]">Open Command Mode</div>
           </div>
-          <span className="h-2 w-2 rounded-full bg-[#22C55E] shadow-[0_0_8px_#22C55E]" />
+          <span className="h-2 w-2 rounded-full bg-[#C96A3A] shadow-[0_0_8px_#E08A4A]" />
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="relative min-h-screen bg-[#070B14] text-slate-100">
+    <div className="relative min-h-screen bg-[#0A0A0C] text-[#F5F2EF]">
       <CyberGridBackground />
 
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-800/80 bg-[#070B14]/90 px-4 py-3 backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-2 font-display text-sm font-bold tracking-wider text-white">
-          <ShieldCheck className="h-5 w-5 text-[#00D4FF]" />
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.08] bg-[#0A0A0C]/90 px-4 py-3 backdrop-blur-md lg:hidden">
+        <Link to="/" className="flex items-center gap-2 font-display text-sm font-bold tracking-wider text-[#F5F2EF]">
+          <ShieldCheck className="h-5 w-5 text-[#E08A4A]" />
           <span>CYBER SENTINEL X</span>
-        </div>
+        </Link>
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-lg border border-slate-800 p-2 text-slate-300"
+          className="rounded-lg border border-white/[0.08] p-2 text-[#A6A19D] hover:text-[#F5F2EF]"
           aria-label="Toggle Menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -147,14 +147,14 @@ export function SidebarLayout() {
       </header>
 
       <div className="relative z-10 flex">
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-slate-800/80 bg-[#070B14]/95 backdrop-blur-xl lg:block">
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-white/[0.08] bg-[#111113]/95 backdrop-blur-xl lg:block">
           {navContent}
         </aside>
 
         {mobileOpen && (
           <div className="fixed inset-0 z-40 flex lg:hidden">
-            <div className="fixed inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
-            <aside className="relative z-50 h-full w-64 border-r border-slate-800 bg-[#070B14]">
+            <div className="fixed inset-0 bg-black/75" onClick={() => setMobileOpen(false)} />
+            <aside className="relative z-50 h-full w-64 border-r border-white/[0.08] bg-[#111113]">
               {navContent}
             </aside>
           </div>

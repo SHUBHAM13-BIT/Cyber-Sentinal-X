@@ -23,7 +23,6 @@ import { api } from '../services/api';
 import type { DashboardOverview } from '../types';
 import { DecryptedText } from '../components/reactbits/DecryptedText';
 import { GlassPanel } from '../components/ui/GlassPanel';
-import { Hero } from '@/components/ui/saa-s-template';
 import { SeverityBadge } from '../components/ui/SeverityBadge';
 import { ErrorState, LoadingState } from '../components/ui/StateDisplay';
 
@@ -33,9 +32,9 @@ const ThreatGlobe3D = lazy(() =>
 
 const SEV_COLORS: Record<string, string> = {
   critical: '#EF4444',
-  high: '#F59E0B',
-  medium: '#8B5CF6',
-  low: '#00D4FF',
+  high: '#C96A3A',
+  medium: '#E08A4A',
+  low: '#F0A36B',
 };
 
 export function DashboardPage() {
@@ -67,7 +66,7 @@ export function DashboardPage() {
   const severityChartData = Object.entries(data.severity_breakdown).map(([name, value]) => ({
     name: name.toUpperCase(),
     value,
-    color: SEV_COLORS[name] || '#00D4FF',
+    color: SEV_COLORS[name] || '#E08A4A',
   }));
 
   const typeChartData = Object.entries(data.scan_type_breakdown).map(([name, value]) => ({
@@ -77,42 +76,18 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-800/80 bg-[#070B14]/70">
-        <Hero
-          compact
-          showPreview={false}
-          badgeText="Public SOC Command Center"
-          badgeLinkText="Jump to 3D Telemetry"
-          badgeHref="#telemetry"
-          title={
-            <>
-              Defend smarter with <br />
-              3D cyber intelligence
-            </>
-          }
-          subtitle={
-            <>
-              Centralized threat posture, interactive global telemetry, MITRE ATT&amp;CK mapping,
-              and live AI-assisted SOC operations—open for immediate exploration.
-            </>
-          }
-          ctaLabel={loading ? 'Syncing Telemetry...' : 'Sync Live Telemetry'}
-          onCtaClick={load}
-        />
-      </div>
-
       <div id="telemetry" className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#F5F2EF] sm:text-3xl">
             <DecryptedText text="3D CYBER INTELLIGENCE COMMAND CENTER" />
-          </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          </h1>
+          <p className="mt-1 text-sm text-[#A6A19D]">
             Centralized threat posture, interactive global telemetry, and live SOC operations.
           </p>
         </div>
         <button
           onClick={load}
-          className="inline-flex items-center gap-2 rounded-lg border border-[#00D4FF]/30 bg-[#111C2E] px-3.5 py-2 text-xs font-medium text-[#00D4FF] transition hover:bg-[#00D4FF]/15"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#C96A3A]/45 bg-[#151517] px-3.5 py-2 text-xs font-medium text-[#F0A36B] transition hover:bg-[#C96A3A]/15"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Sync Telemetry
@@ -133,7 +108,7 @@ export function DashboardPage() {
               <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
                 Scans Executed
               </span>
-              <Shield className="h-4 w-4 text-[#00D4FF]" />
+              <Shield className="h-4 w-4 text-[#E08A4A]" />
             </div>
             <div className="mt-1 font-display text-2xl font-bold text-white">
               {data.metrics.total_scans}
@@ -189,14 +164,14 @@ export function DashboardPage() {
                 <span
                   className={`flex items-center gap-1.5 ${
                     data.system_health.verification_state === 'verified'
-                      ? 'text-[#00D4FF]'
+                      ? 'text-[#E08A4A]'
                       : 'text-slate-500'
                   }`}
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${
                       data.system_health.verification_state === 'verified'
-                        ? 'bg-[#00D4FF]'
+                        ? 'bg-[#E08A4A]'
                         : 'bg-slate-600'
                     }`}
                   />
@@ -229,7 +204,7 @@ export function DashboardPage() {
               </div>
             </div>
             <div className="mt-2 flex items-center gap-1.5 border-t border-slate-800/80 pt-1.5 font-mono text-[10px] text-slate-400">
-              <Cpu className="h-3 w-3 text-[#00D4FF]" />
+              <Cpu className="h-3 w-3 text-[#E08A4A]" />
               AI: {data.system_health.ai_provider}
             </div>
           </GlassPanel>
@@ -260,7 +235,7 @@ export function DashboardPage() {
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0D1424',
+                    backgroundColor: '#111113',
                     border: '1px solid rgba(0,212,255,0.25)',
                     borderRadius: '8px',
                     fontSize: '12px',
@@ -271,7 +246,7 @@ export function DashboardPage() {
           </div>
           <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
             {severityChartData.map((s) => (
-              <div key={s.name} className="flex items-center justify-between rounded bg-[#070B14]/70 px-2 py-1">
+              <div key={s.name} className="flex items-center justify-between rounded bg-[#0A0A0C]/70 px-2 py-1">
                 <span className="flex items-center gap-1.5 text-slate-300">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
                   {s.name}
@@ -293,12 +268,12 @@ export function DashboardPage() {
                   <YAxis stroke="#64748b" fontSize={11} allowDecimals={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0D1424',
+                      backgroundColor: '#111113',
                       border: '1px solid rgba(0,212,255,0.25)',
                       borderRadius: '8px',
                     }}
                   />
-                  <Bar dataKey="count" fill="#00D4FF" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="count" fill="#E08A4A" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -312,7 +287,7 @@ export function DashboardPage() {
         <GlassPanel className="p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-base font-semibold text-white">Recent Security Events</h2>
-            <Activity className="h-4 w-4 text-[#00D4FF]" />
+            <Activity className="h-4 w-4 text-[#E08A4A]" />
           </div>
           {data.recent_scans.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-800 p-6 text-center text-xs text-slate-500">
@@ -323,10 +298,10 @@ export function DashboardPage() {
               {data.recent_scans.slice(0, 6).map((scan) => (
                 <div
                   key={scan.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-[#070B14]/70 px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-[#0A0A0C]/70 px-3 py-2 text-xs"
                 >
                   <div className="min-w-0">
-                    <div className="font-mono text-[10px] uppercase text-[#00D4FF]">
+                    <div className="font-mono text-[10px] uppercase text-[#E08A4A]">
                       {scan.scan_type} • {scan.risk_score}/100
                     </div>
                     <div className="truncate text-slate-200">{scan.target}</div>

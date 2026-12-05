@@ -57,12 +57,12 @@ export function CyberBrainPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Enter indicators, CVEs, domains, or incident symptoms..."
-            className="flex-1 rounded-lg border border-slate-800 bg-[#070B14] px-4 py-2.5 font-mono text-xs text-white outline-none focus:border-[#00D4FF]"
+            className="flex-1 rounded-lg border border-slate-800 bg-[#0A0A0C] px-4 py-2.5 font-mono text-xs text-white outline-none focus:border-[#E08A4A]"
           />
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00D4FF] px-6 py-2.5 text-xs font-semibold text-[#070B14] hover:bg-[#38BDF8] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#E08A4A] px-6 py-2.5 text-xs font-semibold text-[#0A0A0C] hover:bg-[#F0A36B] disabled:opacity-50"
           >
             <Brain className="h-4 w-4" />
             {loading ? 'Correlating...' : 'Correlate Intelligence'}
@@ -82,10 +82,10 @@ export function CyberBrainPage() {
               Matching Scans: {res.verified_evidence.matching_scans.length} • Open Incidents: {res.verified_evidence.open_incidents}
             </div>
             <div className="flex items-center gap-2 font-display text-sm font-semibold text-white pt-2">
-              <Cpu className="h-4 w-4 text-[#00D4FF]" />
+              <Cpu className="h-4 w-4 text-[#E08A4A]" />
               ML Model Prediction
             </div>
-            <div className="rounded bg-[#070B14] p-3 font-mono text-xs text-[#00D4FF]">
+            <div className="rounded bg-[#0A0A0C] p-3 font-mono text-xs text-[#E08A4A]">
               {res.model_predictions.available
                 ? `${res.model_predictions.prediction?.toUpperCase()} (p=${res.model_predictions.threat_probability})`
                 : 'Model unavailable'}
@@ -106,7 +106,7 @@ export function CyberBrainPage() {
           <GlassPanel className="p-5 space-y-3">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 font-display text-base font-semibold text-white">
-                <Sparkles className="h-4 w-4 text-[#8B5CF6]" />
+                <Sparkles className="h-4 w-4 text-[#C96A3A]" />
                 AI Hypothesis
               </span>
               <SeverityBadge value="medium" />
@@ -114,10 +114,10 @@ export function CyberBrainPage() {
             <div className="rounded border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-3 py-1.5 font-mono text-[10px] text-[#F59E0B]">
               AI-GENERATED HYPOTHESIS • REQUIRES HUMAN ANALYST REVIEW
             </div>
-            <pre className="whitespace-pre-wrap rounded bg-[#070B14] p-3 font-sans text-xs text-slate-300">
+            <pre className="whitespace-pre-wrap rounded bg-[#0A0A0C] p-3 font-sans text-xs text-slate-300">
               {res.ai_hypotheses.summary}
             </pre>
-            <div className="font-mono text-xs text-[#00D4FF]">
+            <div className="font-mono text-xs text-[#E08A4A]">
               RAG Citations ({res.retrieved_knowledge.length}):{' '}
               {res.retrieved_knowledge.map((c) => c.case_id).join(', ')}
             </div>

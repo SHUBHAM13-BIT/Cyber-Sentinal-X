@@ -139,7 +139,7 @@ export function TrainingEnginePage() {
         <button
           onClick={handleTrain}
           disabled={training}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#00D4FF] px-4 py-2 text-xs font-semibold text-[#070B14] hover:bg-[#38BDF8] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#E08A4A] px-4 py-2 text-xs font-semibold text-[#0A0A0C] hover:bg-[#F0A36B] disabled:opacity-50"
         >
           <Play className="h-3.5 w-3.5" />
           {training ? 'Training & Evaluating...' : 'Run ML Training Pipeline'}
@@ -160,7 +160,7 @@ export function TrainingEnginePage() {
 
         <GlassPanel className="p-4">
           <div className="font-mono text-[10px] uppercase text-slate-400">Vector DB Index</div>
-          <div className="mt-1 font-display text-2xl font-bold text-[#00D4FF]">
+          <div className="mt-1 font-display text-2xl font-bold text-[#E08A4A]">
             {data.vector_db.embedding_progress_pct}%
           </div>
           <div className="text-[11px] text-slate-400">
@@ -173,7 +173,7 @@ export function TrainingEnginePage() {
           <div className="mt-1 font-display text-xl font-bold text-white">
             {data.active_model?.algorithm || 'Pending'}
           </div>
-          <div className="font-mono text-[11px] text-[#00D4FF]">
+          <div className="font-mono text-[11px] text-[#E08A4A]">
             {data.active_model?.version_tag || '—'}
           </div>
         </GlassPanel>
@@ -194,7 +194,7 @@ export function TrainingEnginePage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <GlassPanel className="p-5">
           <div className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-white">
-            <Database className="h-4 w-4 text-[#00D4FF]" />
+            <Database className="h-4 w-4 text-[#E08A4A]" />
             Dataset Cases by Category
           </div>
           <div className="h-64">
@@ -204,12 +204,12 @@ export function TrainingEnginePage() {
                 <YAxis stroke="#64748b" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0D1424',
+                    backgroundColor: '#111113',
                     border: '1px solid rgba(0,212,255,0.25)',
                     borderRadius: '8px',
                   }}
                 />
-                <Bar dataKey="count" fill="#4263EB" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" fill="#C96A3A" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -217,21 +217,21 @@ export function TrainingEnginePage() {
 
         <GlassPanel className="p-5 space-y-4">
           <div className="flex items-center gap-2 font-display text-base font-semibold text-white">
-            <Brain className="h-4 w-4 text-[#8B5CF6]" />
+            <Brain className="h-4 w-4 text-[#C96A3A]" />
             Held-Out Test Evaluation & Confusion Matrix
           </div>
           {data.active_model && (
             <>
               <div className="grid grid-cols-3 gap-2 font-mono text-xs">
-                <div className="rounded bg-[#070B14] p-2.5">
+                <div className="rounded bg-[#0A0A0C] p-2.5">
                   <div className="text-slate-400">Precision</div>
                   <div className="mt-0.5 text-white">{(data.active_model.precision * 100).toFixed(1)}%</div>
                 </div>
-                <div className="rounded bg-[#070B14] p-2.5">
+                <div className="rounded bg-[#0A0A0C] p-2.5">
                   <div className="text-slate-400">Recall</div>
                   <div className="mt-0.5 text-white">{(data.active_model.recall * 100).toFixed(1)}%</div>
                 </div>
-                <div className="rounded bg-[#070B14] p-2.5">
+                <div className="rounded bg-[#0A0A0C] p-2.5">
                   <div className="text-slate-400">FNR</div>
                   <div className="mt-0.5 text-white">{(data.active_model.false_negative_rate * 100).toFixed(1)}%</div>
                 </div>
@@ -251,7 +251,7 @@ export function TrainingEnginePage() {
                 <div className="rounded border border-[#EF4444]/30 bg-[#EF4444]/10 p-2">
                   FN: {data.active_model.confusion_matrix?.[1]?.[0] ?? 0}
                 </div>
-                <div className="rounded border border-[#00D4FF]/30 bg-[#00D4FF]/10 p-2">
+                <div className="rounded border border-[#E08A4A]/30 bg-[#E08A4A]/10 p-2">
                   TP: {data.active_model.confusion_matrix?.[1]?.[1] ?? 0}
                 </div>
               </div>
@@ -263,7 +263,7 @@ export function TrainingEnginePage() {
       {/* RAG Semantic Search Tester */}
       <GlassPanel className="p-6 space-y-4">
         <div className="flex items-center gap-2 font-display text-base font-semibold text-white">
-          <Sparkles className="h-4 w-4 text-[#00D4FF]" />
+          <Sparkles className="h-4 w-4 text-[#E08A4A]" />
           RAG Semantic Knowledge Retrieval
         </div>
         <form onSubmit={handleSearch} className="flex flex-col gap-3 sm:flex-row">
@@ -272,12 +272,12 @@ export function TrainingEnginePage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Query verified security knowledge base..."
-            className="flex-1 rounded-lg border border-slate-800 bg-[#070B14] px-4 py-2 font-mono text-xs text-white outline-none focus:border-[#00D4FF]"
+            className="flex-1 rounded-lg border border-slate-800 bg-[#0A0A0C] px-4 py-2 font-mono text-xs text-white outline-none focus:border-[#E08A4A]"
           />
           <button
             type="submit"
             disabled={searching}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#4263EB] px-5 py-2 text-xs font-semibold text-white hover:bg-[#3B5BDB]"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#C96A3A] px-5 py-2 text-xs font-semibold text-white hover:bg-[#3B5BDB]"
           >
             <Search className="h-3.5 w-3.5" />
             {searching ? 'Retrieving...' : 'Semantic Search'}
@@ -287,9 +287,9 @@ export function TrainingEnginePage() {
         {ragResults.length > 0 && (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {ragResults.map((r) => (
-              <div key={r.case_id} className="rounded-lg border border-slate-800 bg-[#070B14] p-3 text-xs space-y-1">
+              <div key={r.case_id} className="rounded-lg border border-slate-800 bg-[#0A0A0C] p-3 text-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[#00D4FF]">
+                  <span className="font-mono text-[#E08A4A]">
                     {r.case_id} • sim={r.similarity}
                   </span>
                   <SeverityBadge value={r.severity} />

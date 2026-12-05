@@ -49,11 +49,11 @@ export function KnowledgeGraphPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter graph entities (e.g., T1566, phishing, Redis)..."
-            className="flex-1 rounded-lg border border-slate-800 bg-[#070B14] px-4 py-2 font-mono text-xs text-white outline-none focus:border-[#00D4FF]"
+            className="flex-1 rounded-lg border border-slate-800 bg-[#0A0A0C] px-4 py-2 font-mono text-xs text-white outline-none focus:border-[#E08A4A]"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#00D4FF] px-5 py-2 text-xs font-semibold text-[#070B14]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#E08A4A] px-5 py-2 text-xs font-semibold text-[#0A0A0C]"
           >
             <Search className="h-3.5 w-3.5" />
             Filter Graph
@@ -65,14 +65,14 @@ export function KnowledgeGraphPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <GlassPanel className="p-5 space-y-3">
             <div className="flex items-center gap-2 font-display text-base font-semibold text-white">
-              <Network className="h-4 w-4 text-[#00D4FF]" />
+              <Network className="h-4 w-4 text-[#E08A4A]" />
               Entities ({data.total_nodes})
             </div>
             <div className="max-h-80 space-y-2 overflow-y-auto">
               {data.nodes.map((n) => (
-                <div key={n.id} className="flex items-center justify-between rounded border border-slate-800 bg-[#070B14] p-2.5 text-xs">
+                <div key={n.id} className="flex items-center justify-between rounded border border-slate-800 bg-[#0A0A0C] p-2.5 text-xs">
                   <div>
-                    <div className="font-mono text-[#00D4FF]">[{n.type.toUpperCase()}] {n.label}</div>
+                    <div className="font-mono text-[#E08A4A]">[{n.type.toUpperCase()}] {n.label}</div>
                     <div className="text-[11px] text-slate-400">{n.meta}</div>
                   </div>
                   <SeverityBadge value={n.severity} />
@@ -87,8 +87,8 @@ export function KnowledgeGraphPage() {
             </div>
             <div className="max-h-80 space-y-2 overflow-y-auto font-mono text-xs">
               {data.edges.map((e, i) => (
-                <div key={i} className="rounded border border-slate-800 bg-[#070B14] p-2.5 text-slate-300">
-                  {e.source} <span className="text-[#8B5CF6]">—[{e.relation}]→</span> {e.target}
+                <div key={i} className="rounded border border-slate-800 bg-[#0A0A0C] p-2.5 text-slate-300">
+                  {e.source} <span className="text-[#C96A3A]">—[{e.relation}]→</span> {e.target}
                 </div>
               ))}
             </div>

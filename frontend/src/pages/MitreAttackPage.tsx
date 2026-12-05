@@ -73,11 +73,11 @@ export function MitreAttackPage() {
           <GlassPanel
             key={t.technique_id}
             interactive
-            className={`cursor-pointer p-4 ${selected?.technique_id === t.technique_id ? 'border-[#00D4FF]' : ''}`}
+            className={`cursor-pointer p-4 ${selected?.technique_id === t.technique_id ? 'border-[#E08A4A]' : ''}`}
           >
             <div onClick={() => setSelected(t)} className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-[#00D4FF]">{t.technique_id}</span>
+                <span className="font-mono text-xs font-bold text-[#E08A4A]">{t.technique_id}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 font-mono text-[10px] uppercase ${
                     t.coverage_status === 'covered'
@@ -100,11 +100,11 @@ export function MitreAttackPage() {
       {selected && (
         <GlassPanel className="p-6 space-y-2">
           <div className="flex items-center gap-2 font-display text-lg font-semibold text-white">
-            <Shield className="h-4 w-4 text-[#00D4FF]" />
+            <Shield className="h-4 w-4 text-[#E08A4A]" />
             {selected.technique_id}: {selected.name} ({selected.tactic})
           </div>
           <p className="text-xs text-slate-300">{selected.description}</p>
-          <div className="text-xs text-[#00D4FF]">Detection: {selected.detection}</div>
+          <div className="text-xs text-[#E08A4A]">Detection: {selected.detection}</div>
           <div className="text-xs text-[#22C55E]">Mitigation: {selected.mitigation}</div>
         </GlassPanel>
       )}

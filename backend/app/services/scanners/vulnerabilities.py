@@ -103,7 +103,7 @@ async def search_cves(query: str, limit: int = 10) -> Dict[str, Any]:
                     "remediation": "Review vendor advisory and apply latest security patch.",
                 })
             return {"source": "nvd_live", "query": q, "count": len(items), "results": items}
-    except Exception as exc:
+    except Exception:
         q_lower = q.lower()
         filtered = [
             c for c in FALLBACK_CVES
@@ -114,7 +114,7 @@ async def search_cves(query: str, limit: int = 10) -> Dict[str, Any]:
         ]
         return {
             "source": "local_fallback",
-            "fallback_reason": str(exc),
+            "fallback_reason": "NVD API unavailable; served from local vulnerability dataset.",
             "query": q,
             "count": len(filtered),
             "results": filtered[:limit],

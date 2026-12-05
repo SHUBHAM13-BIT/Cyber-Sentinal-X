@@ -1,96 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#070B14;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#0D1B2E;stop-opacity:1" />
-    </linearGradient>
+    <radialGradient id="glowBottom" cx="50%" cy="100%" r="70%">
+      <stop offset="0%" style="stop-color:#C96A3A;stop-opacity:0.35" />
+      <stop offset="55%" style="stop-color:#E08A4A;stop-opacity:0.08" />
+      <stop offset="100%" style="stop-color:#0A0A0C;stop-opacity:0" />
+    </radialGradient>
     <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#00D4FF;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#7B61FF;stop-opacity:1" />
+      <stop offset="0%" style="stop-color:#C96A3A;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#F0A36B;stop-opacity:1" />
     </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-      <feMerge>
-        <feMergeNode in="coloredBlur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
   </defs>
 
-  <!-- Background -->
-  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="#0A0A0C"/>
+  <rect width="1200" height="630" fill="url(#glowBottom)"/>
 
-  <!-- Grid lines -->
-  <g stroke="#00D4FF" stroke-opacity="0.06" stroke-width="1">
+  <!-- Subtle Grid lines -->
+  <g stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1">
     <line x1="0" y1="105" x2="1200" y2="105"/>
     <line x1="0" y1="210" x2="1200" y2="210"/>
     <line x1="0" y1="315" x2="1200" y2="315"/>
     <line x1="0" y1="420" x2="1200" y2="420"/>
     <line x1="0" y1="525" x2="1200" y2="525"/>
-    <line x1="150" y1="0" x2="150" y2="630"/>
-    <line x1="300" y1="0" x2="300" y2="630"/>
-    <line x1="450" y1="0" x2="450" y2="630"/>
+    <line x1="200" y1="0" x2="200" y2="630"/>
+    <line x1="400" y1="0" x2="400" y2="630"/>
     <line x1="600" y1="0" x2="600" y2="630"/>
-    <line x1="750" y1="0" x2="750" y2="630"/>
-    <line x1="900" y1="0" x2="900" y2="630"/>
-    <line x1="1050" y1="0" x2="1050" y2="630"/>
+    <line x1="800" y1="0" x2="800" y2="630"/>
+    <line x1="1000" y1="0" x2="1000" y2="630"/>
   </g>
 
-  <!-- Glowing orb -->
-  <circle cx="900" cy="315" r="220" fill="#00D4FF" fill-opacity="0.04"/>
-  <circle cx="900" cy="315" r="160" fill="#7B61FF" fill-opacity="0.05"/>
-  <circle cx="900" cy="315" r="100" fill="#00D4FF" fill-opacity="0.07"/>
-
-  <!-- Shield icon -->
-  <g transform="translate(870, 245)" filter="url(#glow)">
-    <path d="M60 10 L110 30 L110 70 C110 100 60 120 60 120 C60 120 10 100 10 70 L10 30 Z"
-          fill="none" stroke="url(#accent)" stroke-width="3" stroke-opacity="0.9"/>
-    <text x="60" y="78" text-anchor="middle" font-family="monospace" font-size="36" fill="#00D4FF" fill-opacity="0.9">⬡</text>
+  <!-- Emblem -->
+  <g transform="translate(890, 235)">
+    <path d="M60 10 L110 30 L110 70 C110 102 60 124 60 124 C60 124 10 102 10 70 L10 30 Z"
+          fill="#151517" stroke="url(#accent)" stroke-width="3"/>
+    <circle cx="45" cy="58" r="6" fill="#F0A36B"/>
+    <circle cx="75" cy="58" r="6" fill="#F0A36B"/>
+    <circle cx="60" cy="82" r="7" fill="#C96A3A"/>
   </g>
 
-  <!-- Top badge -->
-  <rect x="60" y="60" width="220" height="32" rx="16" fill="#00D4FF" fill-opacity="0.12"/>
-  <rect x="60" y="60" width="220" height="32" rx="16" fill="none" stroke="#00D4FF" stroke-width="1" stroke-opacity="0.4"/>
-  <text x="170" y="81" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" fill="#00D4FF" letter-spacing="2">AI-POWERED SOC PLATFORM</text>
+  <!-- Top Pill -->
+  <rect x="70" y="70" width="270" height="32" rx="16" fill="#151517" stroke="#C96A3A" stroke-opacity="0.5"/>
+  <text x="205" y="91" text-anchor="middle" font-family="monospace" font-size="12" fill="#F0A36B" letter-spacing="1.5">AI-POWERED SOC INTELLIGENCE</text>
 
-  <!-- Main title -->
-  <text x="60" y="175" font-family="'Space Grotesk', 'Inter', sans-serif" font-size="72" font-weight="700" fill="#F1F5F9" letter-spacing="-1">Cyber</text>
-  <text x="60" y="260" font-family="'Space Grotesk', 'Inter', sans-serif" font-size="72" font-weight="700" fill="url(#accent)" letter-spacing="-1" filter="url(#glow)">Sentinel X</text>
+  <!-- Main Title -->
+  <text x="70" y="190" font-family="'Inter', sans-serif" font-size="68" font-weight="600" fill="#F5F2EF" letter-spacing="-2">See Threats Before</text>
+  <text x="70" y="268" font-family="'Inter', sans-serif" font-size="68" font-weight="600" fill="url(#accent)" letter-spacing="-2">They Become Breaches.</text>
 
-  <!-- Accent line -->
-  <rect x="60" y="285" width="420" height="3" rx="2" fill="url(#accent)" fill-opacity="0.8"/>
+  <text x="70" y="330" font-family="'Inter', sans-serif" font-size="22" fill="#A6A19D">Cyber Sentinel X — Unified 3D Cyber Intelligence Command Center</text>
 
-  <!-- Subtitle -->
-  <text x="60" y="335" font-family="'Inter', sans-serif" font-size="22" fill="#94A3B8">3D Cyber Intelligence Command Center</text>
+  <g font-family="monospace" font-size="13" fill="#F5F2EF">
+    <rect x="70" y="385" width="165" height="32" rx="16" fill="#151517" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="152" y="406" text-anchor="middle">Threat Intel</text>
 
-  <!-- Feature pills -->
-  <g font-family="monospace" font-size="13" fill="#CBD5E1">
-    <!-- Pill 1 -->
-    <rect x="60" y="375" width="160" height="30" rx="15" fill="#00D4FF" fill-opacity="0.08" stroke="#00D4FF" stroke-width="1" stroke-opacity="0.3"/>
-    <text x="140" y="395" text-anchor="middle">Threat Intel</text>
+    <rect x="248" y="385" width="165" height="32" rx="16" fill="#151517" stroke="#C96A3A" stroke-opacity="0.45"/>
+    <text x="330" y="406" text-anchor="middle">MITRE ATT&amp;CK</text>
 
-    <!-- Pill 2 -->
-    <rect x="232" y="375" width="150" height="30" rx="15" fill="#7B61FF" fill-opacity="0.08" stroke="#7B61FF" stroke-width="1" stroke-opacity="0.3"/>
-    <text x="307" y="395" text-anchor="middle">MITRE ATT&amp;CK</text>
-
-    <!-- Pill 3 -->
-    <rect x="394" y="375" width="140" height="30" rx="15" fill="#00D4FF" fill-opacity="0.08" stroke="#00D4FF" stroke-width="1" stroke-opacity="0.3"/>
-    <text x="464" y="395" text-anchor="middle">AI Assistant</text>
-
-    <!-- Pill 4 -->
-    <rect x="60" y="418" width="160" height="30" rx="15" fill="#7B61FF" fill-opacity="0.08" stroke="#7B61FF" stroke-width="1" stroke-opacity="0.3"/>
-    <text x="140" y="438" text-anchor="middle">Phishing Scan</text>
-
-    <!-- Pill 5 -->
-    <rect x="232" y="418" width="150" height="30" rx="15" fill="#00D4FF" fill-opacity="0.08" stroke="#00D4FF" stroke-width="1" stroke-opacity="0.3"/>
-    <text x="307" y="438" text-anchor="middle">CVE Tracking</text>
-
-    <!-- Pill 6 -->
-    <rect x="394" y="418" width="140" height="30" rx="15" fill="#7B61FF" fill-opacity="0.08" stroke="#7B61FF" stroke-width="1" stroke-opacity="0.3"/>
-    <text x="464" y="438" text-anchor="middle">3D Threat Map</text>
+    <rect x="426" y="385" width="165" height="32" rx="16" fill="#151517" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="508" y="406" text-anchor="middle">AI Assistant</text>
   </g>
 
-  <!-- URL bar at bottom -->
-  <rect x="60" y="550" width="400" height="36" rx="8" fill="#0D1B2E" stroke="#00D4FF" stroke-width="1" stroke-opacity="0.3"/>
-  <text x="80" y="573" font-family="monospace" font-size="13" fill="#00D4FF" fill-opacity="0.7">cyber-sentinel-x-web.onrender.com</text>
+  <rect x="70" y="545" width="380" height="36" rx="18" fill="#111113" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <text x="90" y="568" font-family="monospace" font-size="13" fill="#E08A4A">cyber-sentinel-x-web.onrender.com</text>
 </svg>

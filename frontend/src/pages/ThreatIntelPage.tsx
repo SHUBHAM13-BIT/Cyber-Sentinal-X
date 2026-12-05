@@ -71,8 +71,8 @@ export function ThreatIntelPage() {
               onClick={() => setSeverity(s)}
               className={`rounded-lg border px-3 py-1.5 font-mono text-xs uppercase transition ${
                 severity === s
-                  ? 'border-[#00D4FF] bg-[#00D4FF]/15 text-[#00D4FF]'
-                  : 'border-slate-800 bg-[#0D1424] text-slate-400 hover:text-slate-200'
+                  ? 'border-[#E08A4A] bg-[#E08A4A]/15 text-[#E08A4A]'
+                  : 'border-slate-800 bg-[#111113] text-slate-400 hover:text-slate-200'
               }`}
             >
               {s || 'All'}
@@ -87,7 +87,7 @@ export function ThreatIntelPage() {
       {!loading && !error && data && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase text-[#00D4FF]">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase text-[#E08A4A]">
               <Radar className="h-4 w-4" />
               Platform Recorded Intelligence ({data.real_findings.length})
             </div>
@@ -100,7 +100,7 @@ export function ThreatIntelPage() {
               data.real_findings.map((item) => (
                 <GlassPanel key={item.id} className="p-4 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs uppercase text-[#00D4FF]">
+                    <span className="font-mono text-xs uppercase text-[#E08A4A]">
                       {item.scan_type} • Risk {item.risk_score}/100
                     </span>
                     <SeverityBadge value={item.severity} />

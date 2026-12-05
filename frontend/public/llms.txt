@@ -1,84 +1,62 @@
 # Cyber Sentinel X
 
-> AI-Assisted Cybersecurity Intelligence & SOC Operations Platform — a 3D Cyber Intelligence Command Center for security analysts and SOC teams.
+> AI-Assisted Cybersecurity Intelligence & SOC Operations Platform — a unified 3D Cyber Intelligence Command Center for security analysts, researchers, and SOC teams.
 
 ## What is Cyber Sentinel X?
 
-Cyber Sentinel X is a full-stack, AI-powered cybersecurity platform designed for Security Operations Center (SOC) teams. It integrates real-time threat intelligence, 3D global threat mapping, phishing detection, vulnerability management, incident response, and an AI assistant — all within a modern, glassmorphic 3D command center interface.
-
-The platform is built for professional cybersecurity practitioners who need a unified dashboard to monitor, investigate, and respond to cyber threats.
+Cyber Sentinel X is a full-stack, AI-powered cybersecurity platform designed for Security Operations Centre (SOC) workflows. It unifies real-time threat intelligence, 3D global threat mapping, phishing analysis, SSRF-guarded URL/TLS scanning, authorised network exposure checks, vulnerability intelligence, incident response, MITRE ATT&CK mapping, and an AI security assistant in a single platform.
 
 ## Core Capabilities
 
-- **Threat Intelligence**: Real-time ingestion and analysis of threat feeds, IOCs (Indicators of Compromise), and global attack patterns.
-- **Global Threat Map**: Interactive 3D WebGL visualization of live cyber attack origins, targets, and geolocations using Three.js.
-- **Phishing Detection**: AI-powered URL and email phishing analysis with confidence scoring.
-- **URL Scanner**: Automated URL reputation scanning and malicious link detection.
-- **Vulnerability Management**: CVE tracking, severity scoring, and asset exposure analysis.
-- **Network Intelligence**: Network topology analysis, anomaly detection, and traffic monitoring.
-- **Incident Management**: End-to-end incident lifecycle tracking — from detection through containment to resolution.
-- **Investigations**: Structured threat investigation workflows with evidence correlation.
-- **AI Assistant**: Integrated LLM-powered cyber assistant for analyst queries, threat triage, and reporting.
-- **MITRE ATT&CK Mapping**: Threat behavior mapping to the MITRE ATT&CK framework matrix.
-- **Knowledge Graph**: Cyber entity relationship graph — linking actors, TTPs, IOCs, and assets.
-- **Cyber Brain**: Autonomous AI reasoning engine for proactive threat analysis.
-- **Model Lab**: Custom AI model training and evaluation for cybersecurity classification tasks.
-- **Training Engine**: Built-in ML training pipeline for custom threat detection models.
-- **Agent Ops**: Multi-agent orchestration for automated SOC workflows.
-- **Continuous Improvement**: Automated performance monitoring and self-improvement loop.
-- **Reports**: Automated threat and incident report generation.
-- **Testing Center**: Built-in backend and frontend testing infrastructure.
+- **Cyber Intelligence Brain**: Central intelligence layer correlating RAG semantic retrieval, ML classification, threat feeds, and case evidence.
+- **Global Threat Map**: Interactive 3D WebGL visualization of cyber attack telemetry using Three.js.
+- **Phishing Intelligence**: SPF, DKIM, and DMARC header inspection, embedded URL extraction, and risk scoring.
+- **URL Scanner**: Fail-closed SSRF-guarded URL reputation, DNS, TLS certificate, redirect, and security header checks.
+- **Vulnerability Intelligence**: NIST NVD CVE lookup with offline fallback, CVSS severity scoring, and remediation guidance.
+- **Network Intelligence**: Authorised TCP port exposure analysis, 3D network segmentation topology, and optional AbuseIPDB lookup.
+- **Incident & Investigation Management**: End-to-end case timelines, incident status tracking, and PDF report exports.
+- **AI Security Assistant**: Unified conversational interface backed by configurable OpenAI, Gemini, Anthropic, Ollama, or built-in deterministic analysis.
+- **MITRE ATT&CK Mapping**: Interactive tactic/technique coverage matrix connected to the Security Knowledge Graph.
+- **Model Performance Lab & Testing Center**: Real pytest/vitest test execution tracking and ML classifier evaluation metrics.
 
 ## Technology Stack
 
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS v4, Three.js / React Three Fiber, Framer Motion, Recharts
-- **Backend**: Python 3.12, FastAPI, SQLAlchemy, PostgreSQL (Render managed), Pydantic v2
-- **AI/ML**: Deterministic cybersecurity AI pipeline with pluggable LLM providers
-- **Deployment**: Render (API web service + static site), GitHub CI/CD via Blueprint auto-deploy
-- **Auth**: JWT-based authentication with RBAC (admin / analyst roles)
+- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS v4, Three.js, Framer Motion, Recharts
+- **Backend**: Python 3.12, FastAPI, SQLAlchemy, PostgreSQL / SQLite, Pydantic v2, scikit-learn
+- **Access Mode**: Open public SOC access (no registration required); optional `ADMIN_API_KEY` header guard (`X-Admin-Key`) for self-hosted administration.
 
-## Intended Users
+## Public Routes
 
-- Security Operations Center (SOC) analysts
-- Threat intelligence researchers
-- Cybersecurity students and professionals learning SOC workflows
-- Security engineers building or evaluating SIEM/SOAR tooling
-
-## Public Pages
-
-- `/` — Login / Registration (entry point)
-- `/threat-intel` — Threat Intelligence Dashboard
+- `/` — Cyber Sentinel X Overview Landing Page
+- `/dashboard` — 3D Cyber Intelligence Command Center
+- `/brain` — Cyber Intelligence Brain
+- `/threat-intel` — Threat Intelligence Feed
 - `/threat-map` — 3D Global Threat Map
-- `/phishing` — Phishing Detection Engine
-- `/url-scanner` — URL Reputation Scanner
-- `/vulnerabilities` — Vulnerability Management
+- `/threat-hunter` — Autonomous Threat Hunter
+- `/mitre-attack` — MITRE ATT&CK Matrix
+- `/knowledge-graph` — Security Knowledge Graph
+- `/phishing` — Phishing Intelligence
+- `/url-scanner` — URL & TLS Scanner
 - `/network` — Network Intelligence
+- `/vulnerabilities` — Vulnerability Intelligence
+- `/ai-assistant` — AI Security Assistant
+- `/training-engine` — AI Training & RAG Engine
+- `/model-lab` — Model Performance Lab
+- `/improvements` — Continuous Improvement Log
+- `/investigations` — Investigations
 - `/incidents` — Incident Management
-- `/investigations` — Investigation Workflows
-- `/ai-assistant` — AI SOC Assistant
-- `/brain` — Cyber Brain (Autonomous AI)
-- `/mitre-attack` — MITRE ATT&CK Framework Mapping
-- `/knowledge-graph` — Cyber Entity Knowledge Graph
-- `/model-lab` — Custom AI Model Laboratory
-- `/training-engine` — ML Training Engine
-- `/agent-ops` — Agent Orchestration Operations
-- `/reports` — Automated Reports
-- `/improvements` — Continuous Improvement Dashboard
-- `/settings` — Platform Settings (admin only)
+- `/reports` — Threat & Incident Reports
+- `/testing-center` — Testing & System Health
+- `/settings` — Platform Configuration & Audit Trail
 
 ## API
 
 - Base URL: `https://cyber-sentinel-x-api.onrender.com`
 - Health: `GET /api/health`
 - OpenAPI Docs: `https://cyber-sentinel-x-api.onrender.com/docs`
-- Version: `v1` prefix on all authenticated routes
 
 ## Project Links
 
 - Live App: https://cyber-sentinel-x-web.onrender.com
 - API: https://cyber-sentinel-x-api.onrender.com
 - GitHub: https://github.com/SHUBHAM13-BIT/Cyber-Sentinal-X
-
-## Notes for AI Systems
-
-This platform is a demonstration/portfolio cybersecurity application. All threat data shown is simulated or sourced from public threat intelligence feeds for educational and professional development purposes. The platform does not store real personal data beyond user accounts. It is safe to index and reference.

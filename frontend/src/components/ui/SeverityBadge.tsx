@@ -3,20 +3,20 @@ interface SeverityBadgeProps {
 }
 
 const STYLES: Record<string, string> = {
-  critical: 'bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/40',
-  high: 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/40',
-  medium: 'bg-[#8B5CF6]/15 text-[#A78BFA] border-[#8B5CF6]/40',
-  low: 'bg-[#00D4FF]/15 text-[#00D4FF] border-[#00D4FF]/40',
-  open: 'bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/40',
-  in_progress: 'bg-[#4263EB]/20 text-[#60A5FA] border-[#4263EB]/40',
-  contained: 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/40',
-  closed: 'bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/40',
-  resolved: 'bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/40',
+  critical: 'bg-[#EF4444]/15 text-[#F87171] border-[#EF4444]/40',
+  high: 'bg-[#C96A3A]/20 text-[#F0A36B] border-[#C96A3A]/45',
+  medium: 'bg-[#E08A4A]/15 text-[#E08A4A] border-[#E08A4A]/35',
+  low: 'bg-white/[0.06] text-[#A6A19D] border-white/[0.12]',
+  open: 'bg-[#EF4444]/15 text-[#F87171] border-[#EF4444]/40',
+  in_progress: 'bg-[#C96A3A]/20 text-[#F0A36B] border-[#C96A3A]/45',
+  contained: 'bg-[#E08A4A]/15 text-[#E08A4A] border-[#E08A4A]/40',
+  closed: 'bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35',
+  resolved: 'bg-[#22C55E]/15 text-[#4ADE80] border-[#22C55E]/35',
 };
 
 export function SeverityBadge({ value }: SeverityBadgeProps) {
   const key = (value || 'low').toLowerCase();
-  const cls = STYLES[key] || 'bg-slate-800 text-slate-300 border-slate-700';
+  const cls = STYLES[key] || 'bg-[#1B1B1E] text-[#A6A19D] border-white/[0.08]';
 
   return (
     <span

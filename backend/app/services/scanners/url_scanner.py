@@ -21,6 +21,9 @@ SECURITY_HEADERS = [
 ]
 
 
+_CGNAT_NET = ipaddress.ip_network("100.64.0.0/10")
+
+
 def _is_private_or_reserved(hostname: str) -> bool:
     """Fail-closed SSRF guard inspecting all IPv4/IPv6 addresses for a hostname."""
     try:
@@ -39,6 +42,8 @@ def _is_private_or_reserved(hostname: str) -> bool:
                 or ip_obj.is_multicast
                 or ip_obj.is_reserved
                 or ip_obj.is_unspecified
+                or getattr(ip_obj, "is_site_local", False)
+                or (ip_obj.version == 4 and ip_obj in _CGNAT_NET)
             ):
                 return True
         return False
@@ -79,8 +84,8 @@ def _inspect_ssl(hostname: str, port: int = 443) -> Dict[str, Any]:
                     "not_after": not_after_str,
                     "days_remaining": days_remaining,
                 }
-    except Exception as exc:
-        return {"valid": False, "error": str(exc)}
+    except Exception:
+        return {"valid": False, "error": "TLS handshake failed or timed out"}
 
 
 async def scan_url(raw_url: str) -> Dict[str, Any]:
@@ -117,7 +122,12 @@ async def scan_url(raw_url: str) -> Dict[str, Any]:
         current_url = normalized
         async with httpx.AsyncClient(follow_redirects=False, timeout=6.0) as client:
             for _ in range(5):
-                hop_host = (urlparse(current_url).hostname or "").lower()
+                hop_parsed = urlparse(current_url)
+                hop_host = (hop_parsed.hostname or "").lower()
+                if hop_parsed.scheme not in ("http", "https"):
+                    raise ValueError("Redirect target scheme is not permitted; only HTTP/HTTPS allowed.")
+                if hop_parsed.port and hop_parsed.port not in (80, 443):
+                    raise ValueError("Redirect target port is not permitted; only ports 80 and 443 allowed.")
                 if not hop_host or _is_private_or_reserved(hop_host):
                     raise ValueError("Redirect target resolves to a private/reserved IP and is blocked for SSRF safety.")
                 resp = await client.get(current_url, headers={"User-Agent": "CyberSentinelX-Scanner/1.0"})
@@ -184,8 +194,8 @@ async def scan_url(raw_url: str) -> Dict[str, Any]:
                     if malicious > 0:
                         score += min(40, malicious * 10)
                         findings.append(f"VirusTotal flagged by {malicious} engine(s).")
-        except Exception as exc:
-            vt_info["error"] = str(exc)
+        except Exception:
+            vt_info["error"] = "VirusTotal enrichment unavailable"
 
     risk_score = min(100, score)
     severity = "critical" if risk_score >= 75 else "high" if risk_score >= 50 else "medium" if risk_score >= 25 else "low"

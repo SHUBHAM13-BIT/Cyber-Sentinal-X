@@ -27,9 +27,43 @@ SERVICE_MAP = {
 }
 
 
+_CGNAT_NET = ipaddress.ip_network("100.64.0.0/10")
+
+
+def _resolve_public_ip(target: str) -> str:
+    """Resolve hostname via getaddrinfo and ensure ALL returned IPs are public/routable."""
+    infos = socket.getaddrinfo(target, None)
+    if not infos:
+        raise ValueError("Target hostname could not be resolved.")
+    chosen_ipv4 = None
+    chosen_any = None
+    for info in infos:
+        ip_str = info[4][0].split("%")[0]
+        ip_obj = ipaddress.ip_address(ip_str)
+        mapped = getattr(ip_obj, "ipv4_mapped", None)
+        check_ip = mapped or ip_obj
+        if (
+            check_ip.is_private
+            or check_ip.is_loopback
+            or check_ip.is_link_local
+            or check_ip.is_multicast
+            or check_ip.is_reserved
+            or check_ip.is_unspecified
+            or getattr(check_ip, "is_site_local", False)
+            or (check_ip.version == 4 and check_ip in _CGNAT_NET)
+        ):
+            raise ValueError("Private, loopback, link-local, reserved, and multicast targets are restricted.")
+        if check_ip.version == 4 and chosen_ipv4 is None:
+            chosen_ipv4 = str(check_ip)
+        elif chosen_any is None:
+            chosen_any = str(ip_obj)
+    return chosen_ipv4 or chosen_any or ""
+
+
 def _probe_port(ip: str, port: int) -> bool:
     """Safely check if a single TCP port is open with a short timeout."""
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+    family = socket.AF_INET6 if ":" in ip else socket.AF_INET
+    with socket.socket(family, socket.SOCK_STREAM) as sock:
         sock.settimeout(0.6)
         return sock.connect_ex((ip, port)) == 0
 
@@ -44,17 +78,8 @@ async def analyze_network(
         raise PermissionError("Explicit target authorization confirmation (authorized=true) is required.")
 
     clean_target = target.strip()
-    resolved_ip = socket.gethostbyname(clean_target)
+    resolved_ip = _resolve_public_ip(clean_target)
     ip_obj = ipaddress.ip_address(resolved_ip)
-
-    if (
-        ip_obj.is_private
-        or ip_obj.is_loopback
-        or ip_obj.is_link_local
-        or ip_obj.is_multicast
-        or ip_obj.is_reserved
-    ):
-        raise ValueError("Private, loopback, link-local, reserved, and multicast targets are restricted.")
 
     check_ports = [p for p in (ports or DEFAULT_PORTS) if 1 <= p <= 65535][:25]
     open_ports: List[Dict[str, Any]] = []
@@ -86,8 +111,8 @@ async def analyze_network(
                     abuse_info["abuse_confidence_score"] = data.get("abuseConfidenceScore", 0)
                     abuse_info["country_code"] = data.get("countryCode")
                     abuse_info["isp"] = data.get("isp")
-        except Exception as exc:
-            abuse_info["error"] = str(exc)
+        except Exception:
+            abuse_info["error"] = "AbuseIPDB enrichment unavailable"
 
     score = 0
     recommendations: List[str] = []

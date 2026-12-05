@@ -78,13 +78,13 @@ export function SettingsPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <GlassPanel className="p-6 space-y-3">
               <div className="flex items-center gap-2 font-display text-base font-semibold text-white">
-                <SettingsIcon className="h-4 w-4 text-[#00D4FF]" />
+                <SettingsIcon className="h-4 w-4 text-[#E08A4A]" />
                 Core & AI Configuration
               </div>
               <div className="space-y-1.5 font-mono text-xs text-slate-300">
-                <div>Environment: <span className="text-[#00D4FF]">{status.environment}</span></div>
-                <div>Database Engine: <span className="text-[#00D4FF]">{status.database_engine}</span></div>
-                <div>AI Mode: <span className="text-[#00D4FF]">{status.ai.configured_mode}</span></div>
+                <div>Environment: <span className="text-[#E08A4A]">{status.environment}</span></div>
+                <div>Database Engine: <span className="text-[#E08A4A]">{status.database_engine}</span></div>
+                <div>AI Mode: <span className="text-[#E08A4A]">{status.ai.configured_mode}</span></div>
                 <div>Active AI Provider: <span className="text-[#22C55E]">{status.ai.active_provider}</span></div>
               </div>
             </GlassPanel>
@@ -127,7 +127,7 @@ export function SettingsPage() {
                   <tbody className="divide-y divide-slate-800/60 font-mono">
                     {logs.map((l) => (
                       <tr key={l.id}>
-                        <td className="py-2 pr-3 text-[#00D4FF]">{l.actor}</td>
+                        <td className="py-2 pr-3 text-[#E08A4A]">{l.actor}</td>
                         <td className="py-2 pr-3 text-slate-200">{l.action}</td>
                         <td className="py-2 pr-3 text-slate-400">{l.resource_type}</td>
                         <td className="py-2 text-slate-400">{l.details}</td>

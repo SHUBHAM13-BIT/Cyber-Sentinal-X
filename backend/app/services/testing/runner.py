@@ -120,7 +120,8 @@ def run_real_test_suites(db: Session, triggered_by: str = "analyst") -> TestRun:
             f"--junitxml={xml_path}",
             "-q",
         ]
-        test_env = os.environ.copy()
+        allowlisted_keys = ("PATH", "SYSTEMROOT", "COMSPEC", "HOME", "TMP", "TEMP", "LANG", "LC_ALL")
+        test_env = {k: os.environ[k] for k in allowlisted_keys if k in os.environ}
         test_env["APP_ENV"] = "development"
         test_env["AI_PROVIDER"] = "deterministic"
         test_env["SECRET_KEY"] = "test-suite-local-verification-secret-key-64chars-minimum"
@@ -172,25 +173,17 @@ def run_real_test_suites(db: Session, triggered_by: str = "analyst") -> TestRun:
             xml_path.unlink(missing_ok=True)
 
     # 2. Run Vitest JSON reporter if frontend dependencies and npx are installed
-    if (FRONTEND_DIR / "package.json").exists() and (FRONTEND_DIR / "node_modules").exists() and shutil.which("npx"):
+    npx_bin = shutil.which("npx")
+    if (FRONTEND_DIR / "package.json").exists() and (FRONTEND_DIR / "node_modules").exists() and npx_bin:
         try:
-            if os.name == "nt":
-                vproc = subprocess.run(
-                    "npx vitest run --reporter=json",
-                    cwd=str(FRONTEND_DIR),
-                    capture_output=True,
-                    text=True,
-                    timeout=90,
-                    shell=True,
-                )
-            else:
-                vproc = subprocess.run(
-                    ["npx", "vitest", "run", "--reporter=json"],
-                    cwd=str(FRONTEND_DIR),
-                    capture_output=True,
-                    text=True,
-                    timeout=90,
-                )
+            vproc = subprocess.run(
+                [npx_bin, "vitest", "run", "--reporter=json"],
+                cwd=str(FRONTEND_DIR),
+                env=test_env,
+                capture_output=True,
+                text=True,
+                timeout=90,
+            )
             logs_parts.append(f"[VITEST EXIT={vproc.returncode}]")
             # Parse JSON line from vitest output
             for line in vproc.stdout.splitlines():
